@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wafollion</title>
+<meta name="claude:search" content="Wafollion is a trivia game where every question has many correct answers and rarer answers score more points. Players get 25 seconds per question, close spellings still count, and the whole screen sinks through ocean depth zones as they score. A built-in editor lets you write your own questions and answer lists, with backup and restore. Navy background with gold accents and a large outlined serif W framing each question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Titan+One&family=Nunito:wght@500;700;800&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&family=Poppins:wght@500;700;800&family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--hf:'Titan One';--bf:Nunito;--hw:400;color-scheme:dark;--bg:#1d2658;--panel:#27316c;--line:#3c4787;--ink:#f7f3ea;--mute:#bcc2e0;--acc:#e6bd5c;--pink:#ff8a96;--t0:#ff9a4d;--t1:#d7e0ea;--t2:#f3c531;--t3:#3fe0b0;--t4:#a8ecff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 var(--bf),system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:var(--hf),sans-serif;font-weight:var(--hw);letter-spacing:.01em;line-height:1.05;margin:0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:2px solid transparent;cursor:pointer;background:var(--acc);color:#1d2658}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.warn{background:transparent;color:var(--pink);border-color:var(--pink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#151c47;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+/* big W frame */
+.wf{position:relative;display:grid;place-items:center;text-align:center;min-height:clamp(240px,62vw,360px);padding:20px 8%}
+.wf::before{content:'W';position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(260px,72vw,420px)/1 'Libre Baskerville',Georgia,serif;color:#ffffff0d;-webkit-text-stroke:2px #e6bd5c66;pointer-events:none}
+.wf>*{position:relative}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#ocean{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#3aa0dc;transition:background-color 2.6s cubic-bezier(.7,0,.2,1)}
+#ocean::before{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff14,transparent 45%,#00000038)}
+#rays{position:absolute;inset:0 0 auto;height:70vh;background:repeating-linear-gradient(105deg,#ffffff10 0 40px,transparent 40px 120px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);transition:opacity 2.6s}
+#specks{position:absolute;inset:0;background-image:radial-gradient(#7fe9ff 1.2px,transparent 2px),radial-gradient(#b4ffd9 1px,transparent 2px);background-size:97px 131px,151px 89px;background-position:0 0,40px 60px;opacity:0;transition:opacity 2.6s}
+#strip{position:absolute;left:0;right:0;top:0;height:25000px;will-change:transform;transition:transform 2.6s cubic-bezier(.7,0,.2,1)}
+#strip .cr{position:absolute;opacity:.4}
+@keyframes sway{to{transform:translateX(40px) translateY(-10px)}}
+#dark{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 30%,#000 100%);opacity:0;transition:opacity 2.6s}
+.burst{position:absolute;width:8px;height:8px;border:2px solid #ffffffb0;border-radius:50%;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-70vh);opacity:0}}
+.land{position:absolute;left:50%;width:160px;height:160px;margin:-80px 0 0 -80px;z-index:2;transition:left .9s ease,transform .9s ease}
+.land{will-change:transform}
+.land::before{content:'';position:absolute;inset:10%;border-radius:50%;background:radial-gradient(var(--glow,transparent),transparent 70%)}
+.pw{position:absolute;inset:0;animation:popin .5s ease backwards,settle .6s 2.55s ease}
+@keyframes popin{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}}
+@keyframes settle{40%{transform:translateY(8px)}75%{transform:translateY(-4px)}}
+.land.t2{--glow:#f3c53155}.land.t3{--glow:#3fe0b055}.land.t4{--glow:#a8ecff88}
+.land.old,.landline.old{opacity:0!important;transition:opacity .5s}.land.old .orb{animation-duration:8s}
+.landline{position:absolute;left:0;right:0;border-top:3px solid var(--acc);color:var(--acc);font:400 17px var(--hf),sans-serif;padding:6px 16px;display:flex;justify-content:space-between;gap:10px;text-shadow:0 1px 6px #000;opacity:0;animation:fadein .6s 2.1s forwards}
+.landline span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes fadein{to{opacity:1}}
+.dw{position:absolute;inset:22px;display:grid;place-items:center;text-align:center}
+.dw::before{content:'W';position:absolute;inset:0;display:grid;place-items:center;font:700 118px/1 'Libre Baskerville',Georgia,serif;color:#1d2658c0;-webkit-text-stroke:2.5px var(--acc)}
+.dw b{position:relative;font:var(--hw) var(--fs,17px)/1.1 var(--hf),sans-serif;color:#fff;text-shadow:0 2px 8px #000;max-width:112px;overflow-wrap:anywhere}
+.orb{position:absolute;inset:0;animation:spin 3.2s linear infinite}
+.orb span{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;transform:rotate(var(--a)) translateY(-74px) scaleX(-1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#play .wf,#play .top{transition:opacity .4s}
+#play.diving .wf{opacity:0}
+#strip .lv{position:absolute;left:0;right:0;border-top:2px dashed #ffffff40;font-weight:400;font-size:14px;color:#ffffffb0;padding:6px 16px;display:flex;justify-content:space-between;font-family:var(--hf),sans-serif}
+#strip .lv:first-child{border-top:0}
+.bub{position:absolute;bottom:-20px;width:10px;height:10px;border:2px solid #ffffff70;border-radius:50%;animation:up 6s linear infinite}
+@keyframes up{to{transform:translateY(-110vh) translateX(14px);opacity:.2}}
+.sinking .bub{animation-duration:1s}
+#gain{position:fixed;left:0;right:0;top:68%;text-align:center;font:400 36px var(--hf),sans-serif;color:var(--acc);opacity:0;z-index:5;pointer-events:none;text-shadow:0 2px 12px #000a}
+#gain.go{animation:gain 2s ease-out}
+@keyframes gain{0%{opacity:0;transform:translateY(20px)}15%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
+main{position:relative;z-index:1;animation:vin .9s ease both}
+#play{animation:vin 1.6s .3s ease both}
+#ocean:not([hidden]),#dark:not([hidden]){animation:ofade 1.4s ease both}
+@keyframes ofade{from{opacity:0}}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}}
+.qin{animation:vin .9s ease both}
+#reveal:not([hidden]){animation:rup .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rup{from{opacity:0;transform:translateY(30px)}}
+#ocean.ending .land,#ocean.ending .landline{display:none}
+</style>
+<div id="ocean" aria-hidden="true" hidden><div id="rays"></div><div id="specks"></div><div id="strip"></div>
+<i class="bub" style="left:12%;animation-delay:0s"></i><i class="bub" style="left:28%;animation-delay:2.4s"></i><i class="bub" style="left:47%;animation-delay:4.1s"></i><i class="bub" style="left:66%;animation-delay:1.2s"></i><i class="bub" style="left:84%;animation-delay:3.3s"></i><i class="bub" style="left:93%;animation-delay:5s"></i>
+</div>
+<div id="dark" aria-hidden="true"></div>
+<div id="gain" aria-hidden="true"></div>
+
+
+<style>
+#home{text-align:center}
+#home h1{font-size:clamp(44px,11vw,60px);color:var(--acc);margin-top:24px}
+#home .lead{font-size:18px;margin:10px auto 8px}
+#home .legend{justify-self:center}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:700;font-size:17px;text-align:start}
+.legend li{display:flex;gap:10px;align-items:center}
+#hero{margin:4px 0 20px}
+#home .row button{flex:1 1 180px}
+.small{font-size:14px;margin-top:14px}
+</style>
+<main class="wrap" id="home">
+  <h1>Wafollion</h1>
+  <p class="lead">Name the answer nobody else thinks of.<br><span class="muted"><span id="hSecs">25</span> seconds a question</span></p>
+  <div class="wf" id="hero"><ul class="legend" id="legend"></ul></div>
+  <div class="row">
+    <button id="startBtn">Dive in</button>
+    <button class="ghost" id="editBtn" hidden>Edit questions</button>
+  </div>
+  <p class="small muted" id="hInfo"></p>
+</main>
+
+<style>
+#play .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-weight:700;color:#dfe6f7;text-shadow:0 1px 4px #0008}
+#play .top b{color:var(--ink)}
+.bar{height:12px;background:var(--panel);border-radius:8px;overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}
+.bar.low i{background:var(--pink)}
+#qText{font-size:clamp(22px,5vw,34px);max-width:22ch;overflow-wrap:anywhere;text-shadow:0 2px 14px #0009}
+#guessForm{display:flex;gap:10px}
+#guessForm input{flex:1}
+#fb{min-height:26px;margin-top:10px;color:var(--pink);font-weight:500}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#reveal{position:fixed;left:16px;right:16px;bottom:16px;max-width:728px;margin:0 auto;z-index:6;background:#1d2658e8;border:2px solid var(--line);border-radius:18px;padding:14px 18px 16px;text-align:center}
+#reveal .disp{font-size:26px;margin:4px 0 2px}
+#reveal p{margin:6px 0}
+#reveal button{margin-top:10px;width:100%}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style>
+<main class="wrap" id="play" hidden>
+  <div class="top"><span>Question <b id="qNum">1</b> of <b id="qTot">7</b></span><span>Score <b id="sc">0</b> · <b id="dep">0</b> m · <b id="zone">Surface</b></span></div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+  <div class="wf"><h2 id="qText"></h2></div>
+  <div id="askArea">
+    <form id="guessForm" autocomplete="off">
+      <input id="guess" placeholder="Type an answer" aria-label="Your answer" autocapitalize="off" spellcheck="false">
+      <button>Go</button>
+    </form>
+    <div id="fb" aria-live="polite"></div>
+  </div>
+  <div id="reveal" hidden aria-live="polite"></div>
+</main>
+
+<style>
+#end h1{font-size:clamp(36px,8vw,52px);color:var(--acc)}
+#end .big{font-size:20px;margin:8px 0 18px}
+.res{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+.res li{background:#1d2658e0!important;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px}
+.res small{display:block;color:var(--mute)}
+.more{margin-top:34px;padding-top:24px;border-top:2px solid var(--line);text-align:center}
+.more h2{font-size:28px;color:var(--acc)}
+.more>p{margin:6px 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--acc);color:#1d2658;font-weight:700;text-decoration:none}
+#shareBox{white-space:pre-wrap;background:#151c47;border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;font:inherit}
+</style>
+<main class="wrap" id="end" hidden>
+  <h1 id="endTitle">Nice dig</h1>
+  <p class="big" id="endSum"></p>
+  <ul class="res" id="resList"></ul>
+  <pre id="shareBox"></pre>
+  <div class="row">
+    <button id="copyShare">Copy result</button>
+    <button class="ghost" id="againBtn">Dig again</button>
+    <button class="ghost" id="homeBtn">Home</button>
+  </div>
+  <p class="small muted" id="copyMsg" aria-live="polite"></p>
+  <section class="more">
+    <h2>Rest is still in making!</h2>
+    <div id="inqBox" hidden>
+      <p>Any inquiries enter below</p>
+      <a class="btn" id="inqLink" href="#" target="_blank" rel="noopener">Send an inquiry</a>
+    </div>
+  </section>
+</main>
+
+<style>
+.tier{margin:0 0 16px}
+.tier h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:var(--hw) 19px var(--hf),sans-serif}
+.tier h3 small{font:500 14px var(--bf),sans-serif;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+.chips span.me{border-color:var(--acc);color:var(--acc)}
+.chips em{font-style:normal;color:var(--mute);font-size:13px}
+.res li{display:block!important}
+.rrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.res .see{width:100%;margin-top:8px;min-height:40px;font-size:15px}
+.apanel{margin-top:12px}
+.apanel input{margin-bottom:12px}
+.anone{color:var(--mute)}
+.sugg{margin-top:16px;padding-top:14px;border-top:2px solid var(--line);text-align:center}
+.sugg h2{font-size:19px;color:var(--acc)}
+</style>
+
+<style>
+#editor h1{font-size:34px;color:var(--acc);margin-bottom:6px}
+#editor h2{font-size:20px;margin:28px 0 10px}
+.qcard{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.qcard div{flex:1}
+.qcard small{color:var(--mute);display:block}
+.qcard button{padding:0 14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label .gem{vertical-align:-5px;margin-right:6px}
+textarea{min-height:110px;resize:vertical}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fonts button{background:var(--panel);color:var(--ink);border-color:var(--line);min-height:64px;font-size:22px;font-weight:400}
+.fonts button.on{border-color:var(--acc);color:var(--acc)}
+.fonts small{display:block;font:500 13px var(--bf),sans-serif;color:var(--mute)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#form{background:var(--panel);border-radius:18px;padding:16px;margin-top:10px}
+#form input,#form textarea{background:#151c47}
+</style>
+<main class="wrap" id="editor" hidden>
+  <div class="row" style="justify-content:space-between"><h1>Your questions</h1><button class="ghost" id="edDone">Done</button></div>
+  <p class="muted">Only editors can see this. Changes save for everyone who plays.</p>
+
+  <div id="form" hidden>
+    <label for="fQ">Question</label>
+    <input id="fQ" placeholder="Name a fruit">
+    <p class="muted small">Put one answer on each line. For other spellings, add a slash: <b>soccer / football</b>. Put an answer in a rarer box to make it worth more points.</p>
+    <div id="fTiers"></div>
+    <div class="row" style="margin-top:16px"><button id="fSave">Save question</button><button class="ghost" id="fCancel">Cancel</button></div>
+    <p id="fErr" style="color:var(--pink)"></p>
+  </div>
+
+  <div id="qList"></div>
+  <button id="addQ" style="margin-top:6px">Add a question</button>
+
+  <h2>Game settings</h2>
+  <div class="set">
+    <div><label for="sPer">Questions per game</label><input id="sPer" type="number" min="1" max="30" inputmode="numeric"></div>
+    <div><label for="sSecs">Seconds per question</label><input id="sSecs" type="number" min="5" max="120" inputmode="numeric"></div>
+  </div>
+
+  <label>Font</label>
+  <div class="fonts" id="fonts"></div>
+
+  <h2>Backup</h2>
+  <p class="muted">Copy this text and keep it in a note. Later, paste it into the box and tap Load.</p>
+  <textarea id="io" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="ghost" id="exp">Copy backup</button>
+    <button class="ghost" id="imp">Load pasted backup</button>
+    <button class="warn" id="reset">Reset to original questions</button>
+  </div>
+  <p class="small muted" id="ioMsg" aria-live="polite"></p>
+</main>
+
+<script>
+{
+const T=[{n:'Plankton',p:10,m:10,e:'🐟'},{n:'Schooler',p:30,m:30,e:'🐠'},{n:'Rare',p:50,m:50,e:'🦐'},{n:'Deep cut',p:80,m:80,e:'🪼'},{n:'One in a Wafollion',p:100,m:100,e:'✨'}];
+const KEY='deepdig.v1';
+const S=(q,...t)=>({q,t:t.map(x=>x.split('|'))});
+const SAMPLE=[
+S('Name a fruit','apple|banana|orange|strawberry|grape|watermelon|mango|pineapple','peach|pear|cherry|blueberry|lemon|kiwi|raspberry|cantaloupe','pomegranate|papaya|plum|apricot|fig|coconut|lime|cranberry|nectarine|honeydew|blackberry','lychee / litchi|guava|persimmon|passion fruit|dragon fruit / pitaya|kumquat|starfruit / carambola|tangerine|clementine|grapefruit|date|gooseberry|mulberry|elderberry','durian|rambutan|mangosteen|jackfruit|quince|loquat|soursop|feijoa|ugli fruit|salak / snake fruit|cherimoya|longan|jabuticaba|tamarind|physalis'),
+S('Name an animal that lives in the ocean','shark|whale|dolphin|fish|octopus','jellyfish|crab|starfish / sea star|sea turtle / turtle|seal|squid|lobster|stingray','clownfish|sea lion|orca / killer whale|walrus|eel|seahorse|shrimp|manta ray|swordfish|tuna|coral|sea urchin|oyster|clam','narwhal|manatee|dugong|barracuda|pufferfish / blowfish|anglerfish|hammerhead|beluga|sea otter|cuttlefish|nautilus|marlin|mackerel|sardine|anchovy','blobfish|vampire squid|sea cucumber|nudibranch|oarfish|gulper eel|giant isopod|sea pig|sunfish / mola mola / ocean sunfish|dumbo octopus|coelacanth|frilled shark|siphonophore|leafy sea dragon / sea dragon'),
+S('Name a musical instrument','guitar|piano|drums / drum|violin','flute|trumpet|saxophone / sax|cello|clarinet|ukulele|bass / bass guitar|keyboard','harp|trombone|tuba|harmonica|banjo|oboe|xylophone|tambourine|french horn / horn|viola|accordion|recorder','bassoon|bagpipes / bagpipe|mandolin|sitar|didgeridoo|piccolo|harpsichord|glockenspiel|marimba|triangle|cymbals / cymbal|timpani|organ|kazoo|bongos / bongo','theremin|erhu|guzheng|shamisen|kalimba|hurdy gurdy|ocarina|oud|koto|balalaika|steel drum / steelpan|handpan / hang drum|celesta|dulcimer|pipa|tabla|euphonium|contrabassoon'),
+S('Name a color','red|blue|green|yellow|purple|orange|black|white|pink','brown|gray / grey|teal|turquoise|gold|silver|navy|maroon','magenta|cyan|indigo|violet|lavender|beige|crimson|lime|coral|peach|tan|olive','chartreuse|vermilion|cerulean|mauve|ochre|periwinkle|fuchsia|burgundy|aquamarine|ivory|salmon|scarlet|amber|mint|sage','puce|gamboge|viridian|celadon|wenge|smaragdine|falu red|zaffre|xanadu|glaucous|heliotrope|coquelicot|eburnean|cinnabar|sarcoline'),
+S('Name a sport played with a ball','soccer / football|basketball|baseball|american football|tennis','volleyball|golf|softball|rugby|bowling|kickball|dodgeball','cricket|lacrosse|water polo|handball|ping pong / table tennis|field hockey|pickleball|squash|racquetball|polo','croquet|netball|billiards / pool|snooker|bocce|four square / foursquare|tetherball|gaelic football|australian rules football / aussie rules / afl|futsal|jai alai|teqball','sepak takraw|hurling|pesapallo|bossaball|korfball|underwater rugby|footvolley|goalball|bandy|shinty|pelota|camogie|kin-ball|chinlone|cuju'),
+S('Name a planet, moon or dwarf planet','earth|mars|jupiter|saturn|moon / the moon','venus|mercury|neptune|uranus|pluto','titan|europa|ceres|ganymede|io|callisto|phobos|deimos|enceladus|triton','eris|makemake|haumea|charon|miranda|titania|oberon|ariel|umbriel|mimas|rhea|dione|iapetus|tethys|hyperion','sedna|quaoar|gonggong|orcus|nereid|proteus|amalthea|phoebe|pan|janus|epimetheus|hydra|nix|kerberos|styx|dysnomia|metis|puck'),
+S('Name a dog breed','golden retriever|labrador / lab / labrador retriever|german shepherd|poodle|chihuahua|pug|bulldog','husky / siberian husky|beagle|corgi|dachshund / wiener dog|pitbull / pit bull|rottweiler|boxer|border collie|shih tzu|great dane','dalmatian|doberman|yorkie / yorkshire terrier|maltese|pomeranian|french bulldog / frenchie|bernese mountain dog|australian shepherd / aussie|saint bernard / st bernard|greyhound|cocker spaniel|shiba inu|akita|samoyed|mastiff','basset hound|bloodhound|whippet|weimaraner|vizsla|schnauzer|newfoundland|chow chow / chow|malamute / alaskan malamute|jack russell / jack russell terrier|cavalier / cavalier king charles spaniel|bichon / bichon frise|papillon|afghan hound|borzoi|pekingese|havanese','xoloitzcuintli / xolo|lagotto romagnolo|komondor|puli|azawakh|otterhound|bergamasco|mudi|catahoula|kooikerhondje|stabyhoun|norwegian lundehund|peruvian inca orchid|sloughi|basenji|saluki|leonberger|briard|tibetan mastiff'),
+S('Name a pizza topping','pepperoni|cheese|sausage|mushrooms / mushroom','pineapple|ham|olives / olive|onions / onion|bacon|green peppers / peppers / bell pepper|chicken','spinach|tomatoes / tomato|jalapenos / jalapeno|basil|garlic|anchovies / anchovy|ground beef / beef|salami|mozzarella','artichoke|prosciutto|arugula|feta|ricotta|sun dried tomatoes|banana peppers|capers|meatballs / meatball|broccoli|eggplant|goat cheese|bbq chicken|pesto|corn','figs / fig|truffle|potato|egg|honey|clams|shrimp|kimchi|pear|gorgonzola|mortadella|nduja|soppressata|pistachio|brussels sprouts|mac and cheese|hot honey')
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ART=[
+'<ellipse cx="18" cy="20" rx="12" ry="7" fill="#ff9a4d"/><polygon points="28,20 38,12 38,28" fill="#ff9a4d"/><circle cx="12" cy="18" r="2" fill="#1d2658"/>',
+'<path d="M3 20Q16 8 30 20Q16 32 3 20Z" fill="#d7e0ea"/><polygon points="29,20 39,11 36,20 39,29" fill="#d7e0ea"/><path d="M8 20H27" stroke="#8fa3bb" stroke-width="2"/><polygon points="13,13 20,7 22,14" fill="#b7c6d6"/><circle cx="9" cy="18" r="1.8" fill="#1d2658"/>',
+'<path d="M11 12Q30 7 32 22Q30 32 20 30" fill="none" stroke="#f3c531" stroke-width="7" stroke-linecap="round"/><path d="M18 9v7M24 10.5v7M29 15l-5 3" stroke="#b8860b" stroke-width="1.6"/><polygon points="20,30 12,25 13,36" fill="#f3c531"/><path d="M10 12Q3 6 1 15M10 12Q6 3 13 2" stroke="#f3c531" stroke-width="1.3" fill="none"/><circle cx="12" cy="11.5" r="1.7" fill="#1d2658"/>',
+'<path d="M7 20Q7 5 20 5Q33 5 33 20Z" fill="#3fe0b0"/><path d="M11 20q-3 7 1 15M17 20q3 7-1 16M23 20q-3 7 1 16M29 20q3 7-1 15" stroke="#3fe0b0" stroke-width="2.2" fill="none"/><path d="M12 13Q20 8 28 13" stroke="#c9fff0" stroke-width="2" fill="none"/>',
+'<circle cx="6" cy="7" r="7" fill="#a8ecff" opacity=".3"/><path d="M6 25Q8 11 22 12Q32 14 32 24Q30 33 18 32Q8 32 6 25Z" fill="#5a6bd8"/><polygon points="31,22 39,15 39,31" fill="#5a6bd8"/><path d="M14 12Q12 3 6 7" stroke="#a8ecff" stroke-width="1.6" fill="none"/><circle cx="6" cy="7" r="3.6" fill="#a8ecff"/><path d="M7 25l2 2.4 2-2.4 2 2.4 2-2.4" stroke="#fff" fill="none" stroke-width="1.3"/><circle cx="16" cy="19" r="2.6" fill="#fff"/><circle cx="16" cy="19" r="1.2" fill="#000"/>'];
+const gem=(i,s=26)=>`<svg class="gem" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${ART[i]}</svg>`;
+
+const BAKED={"questions": [{"custom": true, "q": "brooklyn lee's crush", "t": [["adam deng", "justin chen", "ryan jiang"], ["dylan kirk", "jiajia imel"], ["sam downey", "leo dugg"], ["john bowler", "finn honeysett"], ["court maloof"]]}, {"custom": true, "q": "asian ethnicities at waterford", "t": [["chinese"], ["indian"], ["korean"], ["japanese", "thai"], ["vietnamese"]]}, {"custom": true, "q": "couples (old or current)", "t": [["maya portnoy and shawn piao", "cora barshied and pierce hauber", "renata begin and aaron cao"], ["sophia wojo and kirkham tingey", "hannah kwon and everett jardine"], ["lucy terp and ammon flowers", "gwen bateman and mac jones", "wynn beckham and lila riepe", "axel solander and lila riepe", "norea and renata begin"], ["everett jardine and adele barshied"], []]}], "settings": {"font": "pixel", "per": 7, "secs": 25}};
+function valid(d){return d&&Array.isArray(d.questions)&&d.questions.every(q=>q&&typeof q.q==='string'&&Array.isArray(q.t)&&q.t.length===5&&q.t.every(a=>Array.isArray(a)))}
+function load(){return clone(BAKED)}
+let DB=null;
+async function save(){const m=$('ioMsg');if(!DB){m.textContent='Not saved: open the game while signed in to Claude to save changes.';return}
+  try{await DB.doc('game/questions').set(JSON.parse(JSON.stringify(data)));m.textContent='Saved for everyone.'}catch(e){m.textContent='Couldn’t save. Only editors can change the questions.'}}
+let data=load();
+const FONTS={chunky:['Chunky',"'Titan One'",'Nunito',400],pixel:['Pixel','Silkscreen',"'Pixelify Sans'",700],sleek:['Sleek','Poppins','Poppins',800],marker:['Marker',"'Permanent Marker'","'Patrick Hand'",400]};
+function applyFont(){const f=FONTS[data.settings.font]||FONTS.chunky,r=document.documentElement.style;r.setProperty('--hf',f[1]);r.setProperty('--bf',f[2]);r.setProperty('--hw',f[3]);
+  const box=document.getElementById('fonts');if(box)box.innerHTML=Object.entries(FONTS).map(([k,f])=>`<button data-font="${k}" class="${(data.settings.font||'chunky')===k?'on':''}" style="font-family:${f[1].replace(/"/g,'')},sans-serif;font-weight:${f[3]}">Wafollion<small>${f[0]}</small></button>`).join('')}
+
+function forms(s){const w=s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/^the\s+/,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');const f=new Set([w]);if(w.length>3&&w.endsWith('s'))f.add(w.slice(0,-1));if(w.length>4&&w.endsWith('es'))f.add(w.slice(0,-2));return f}
+const ABBR={basketball:'bball|b-ball',football:'fball|footy',americanfootball:'fball',volleyball:'vball|v-ball',softball:'sball',kickball:'kball',dodgeball:'dball',handball:'hball',racquetball:'rball',lacrosse:'lax',pickleball:'pickle',pingpong:'pp',
+goldenretriever:'golden|goldie',germanshepherd:'gsd|shepherd',greatdane:'dane',bernesemountaindog:'berner|bernese',cockerspaniel:'cocker',doberman:'dobie|dobe',rottweiler:'rottie|rott',pomeranian:'pom',chihuahua:'chi',dachshund:'doxie',jackrussell:'jrt',bostonterrier:'boston',
+ukulele:'uke',keyboard:'keys',violin:'fiddle',glockenspiel:'glock',euphonium:'euph',didgeridoo:'didge',tambourine:'tamb',xylophone:'xylo',
+strawberry:'strawb',pomegranate:'pom',
+turquoise:'turq',magenta:'mag',lavender:'lav',aquamarine:'aqua',
+pepperoni:'pep|peps|roni',mushrooms:'shrooms|shroom',mozzarella:'mozz|mozza',jalapenos:'jalas',macandcheese:'mac n cheese|mac|mac & cheese',sundriedtomatoes:'sundried',
+jellyfish:'jelly|jellies',pufferfish:'puffer',mantaray:'manta',stingray:'ray',octopus:'octo',seaurchin:'urchin',anglerfish:'angler',seaotter:'otter'};
+const SAMPLEQ=new Set(SAMPLE.map(x=>x.q));
+const key=a=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const ETH={chinese:'china',indian:'india',korean:'korea',japanese:'japan',thai:'thailand',vietnamese:'viet|vietnam',filipino:'philippines',taiwanese:'taiwan',cambodian:'cambodia',indonesian:'indonesia',pakistani:'pakistan',nepali:'nepal|nepalese'};
+function firstNames(q){if(!/crush/i.test(q.q))return null;const c={};for(const tier of q.t)for(const line of tier){const f=key(line.split('/')[0].trim().split(/\s+/)[0]);c[f]=(c[f]||0)+1}return c}
+function aliases(q,line){const a=line.split('/');
+  if(/ethnic/i.test(q.q))for(const x of line.split('/')){const e=ETH[key(x)];if(e)a.push(...e.split('|'))}
+  const fn=firstNames(q);if(fn){const w=line.split('/')[0].trim().split(/\s+/);if(w.length>1&&fn[key(w[0])]===1)a.push(w[0])}if(!q.custom&&SAMPLEQ.has(q.q))for(const x of line.split('/')){const e=ABBR[key(x)];if(e)a.push(...e.split('|'))}return a}
+function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const room=n=>n<=3?0:n<=5?1:n<=8?2:3;
+function pairMatch(q,g){const gw=g.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&w!=='and'&&w!=='n');
+  const hit=(p,used)=>{const parts=p.trim().split(/\s+/).map(key).filter(Boolean);for(let k=0;k<gw.length;k++){if(used.has(k))continue;if(parts.some(x=>lev(x,gw[k])<=room(x.length))){used.add(k);return true}}return false};
+  for(let i=4;i>=0;i--)for(const line of q.t[i])for(const al of line.split('/')){const pr=al.split(/\s+and\s+|\s*&\s*|\s*\+\s*/i);if(pr.length!==2)continue;
+    const u=new Set();if(hit(pr[0],u)&&hit(pr[1],u))return{i,d:0,name:line.split('/')[0].trim()}}return null}
+function match(q,g){const pm=pairMatch(q,g);if(pm)return pm;const gf=[...forms(g)];if(!gf[0])return null;let best=null;
+  for(let i=4;i>=0;i--)for(const line of q.t[i])for(const a of aliases(q,line)){for(const x of forms(a)){if(!x)continue;
+    let d=9;for(const y of gf)d=Math.min(d,lev(x,y));
+    if(d<=room(x.length)&&(!best||d<best.d))best={i,d,name:line.split('/')[0].trim()}}}
+  return best}
+
+function show(id){for(const v of['home','play','end','editor'])$(v).hidden=v!==id;$('ocean').hidden=$('dark').hidden=!(id==='play'||id==='end');$('ocean').classList.toggle('ending',id==='end');window.scrollTo(0,0)}
+function homeInfo(){const n=data.questions.filter(q=>q.t.some(a=>a.length)).length;$('hSecs').textContent=data.settings.secs;$('hInfo').textContent=`${n} question${n===1?'':'s'} in the deck. Each game picks ${Math.min(n,data.settings.per)} at random.`}
+
+let G=null,timer=null,end=0;
+function start(){const pool=data.questions.filter(q=>q.q.trim()&&q.t.some(a=>a.some(x=>x.trim())));if(!pool.length){$('hInfo').textContent='Add at least one question with answers first.';return}
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  G={qs:pool.slice(0,data.settings.per),k:0,score:0,depth:0,res:[]};document.querySelectorAll('.land,.landline').forEach(e=>e.remove());$('strip').style.transition='none';shown=0;hud();void $('strip').offsetWidth;$('strip').style.transition='';$('qTot').textContent=G.qs.length;show('play');ask()}
+const ZONES=[[0,'Surface'],[40,'Shallows'],[100,'Reef'],[200,'Twilight zone'],[340,'Midnight zone'],[520,'The abyss'],[720,'The trench']];
+const PX=30,MAXD=800;
+$('strip').innerHTML=ZONES.map(([m,n])=>`<div class="lv" style="top:${m*PX}px"><span>${n}</span><span>${m} m</span></div>`).join('')
+  +Array.from({length:45},(_,k)=>{const y=160+k*540+Math.random()*200,t=Math.min(4,Math.floor(y/4500)),sz=26+Math.random()*30;return`<div class="cr" style="top:${y}px;left:${4+Math.random()*80}%;animation-delay:-${(Math.random()*7).toFixed(1)}s">${gem(t,sz)}</div>`}).join('');
+let shown=0,tw=0;
+const zoneAt=d=>ZONES.filter(z=>d>=z[0]).pop()[1];
+const CST=[[0,[58,160,220]],[40,[31,108,184]],[100,[27,74,154]],[200,[24,40,110]],[340,[14,21,70]],[520,[7,11,44]],[720,[2,4,15]]];
+function colorAt(d){let a=CST[0],b=CST[CST.length-1];for(let k=0;k<CST.length-1;k++)if(d>=CST[k][0]&&d<=CST[k+1][0]){a=CST[k];b=CST[k+1];break}if(d>b[0])a=b;const t=a===b?0:(d-a[0])/(b[0]-a[0]);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t)).join(',')})`}
+function hud(){const d=G.depth;$('ocean').style.backgroundColor=colorAt(d);$('rays').style.opacity=Math.max(0,1-d/160).toFixed(2);$('specks').style.opacity=Math.min(.6,Math.max(0,(d-120)/300)).toFixed(2);$('sc').textContent=G.score;
+  cancelAnimationFrame(tw);const from=shown,t0=performance.now();const step=t=>{const f=Math.min(1,(t-t0)/2400),e=f<.5?4*f*f*f:1-((-2*f+2)**3)/2;shown=Math.round(from+(d-from)*e);$('dep').textContent=shown;if(f<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step);
+  $('dark').style.opacity=Math.min(.85,d/500).toFixed(2);
+  $('strip').style.transform=`translateY(${48-Math.min(d,MAXD)*PX}px)`;$('zone').textContent=zoneAt(d)}
+function ask(){$('play').classList.remove('diving');{const el=$('qText').parentNode;el.classList.remove('qin');void el.offsetWidth;el.classList.add('qin')}document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});const q=G.qs[G.k];$('qNum').textContent=G.k+1;$('qText').textContent=q.q;hud();
+  $('askArea').hidden=true;$('reveal').hidden=true;$('fb').textContent='';$('guess').value='';
+  clearInterval(timer);$('barFill').style.width='100%';$('bar').classList.remove('low');
+  const tok=++askTok;setTimeout(()=>{if(tok!==askTok||!G||$('play').hidden)return;const a=$('askArea');a.hidden=false;a.classList.remove('qin');void a.offsetWidth;a.classList.add('qin');$('guess').focus();
+    end=Date.now()+data.settings.secs*1000;timer=setInterval(tick,100);tick()},2000)}
+let askTok=0;
+function tick(){const left=Math.max(0,end-Date.now()),f=left/(data.settings.secs*1000);$('barFill').style.width=(f*100)+'%';$('bar').classList.toggle('low',left<5000);if(!left)done(null,'')}
+function done(m,said){clearInterval(timer);const q=G.qs[G.k];G.res.push({q:q.q,m,said});$('askArea').hidden=true;
+  if(m){G.score+=T[m.i].p;G.depth+=T[m.i].m;dive(m);setTimeout(()=>reveal(m,said,q),2500)}else{hud();reveal(null,said,q)}}
+function reveal(m,said,q){
+  const r=$('reveal');r.hidden=false;
+  const best=q.t[4].find(x=>x.trim())||q.t[3].find(x=>x.trim());
+  r.innerHTML=m?`<div class="pop">${gem(m.i,48)}</div><div class="disp" style="color:var(--t${m.i})">${T[m.i].n}!</div><p><b>+${T[m.i].p}</b> for “${esc(m.name)}”</p>${m.d?`<p class="muted">Close enough, you typed “${esc(said.trim())}”</p>`:''}${m.i<4&&best?`<p class="muted">Rarest answer: ${esc(best.split('/')[0].trim())}</p>`:''}`
+   :`<div class="disp" style="color:var(--pink)">Time’s up</div><p class="muted">${best?`Rarest answer: ${esc(best.split('/')[0].trim())}`:''}</p>`;
+  r.innerHTML+=`<button id="nextBtn">${G.k+1<G.qs.length?'Next question':'See results'}</button>`;$('nextBtn').focus()}
+function dive(m){const n=3+m.i,vh=innerHeight,d0=G.depth-T[m.i].m,d1=G.depth;
+  const cam=x=>48-Math.min(x,MAXD)*PX,S=vh*.27,L=vh*.40,y0=S-cam(d0),y1=L-cam(d1);
+  document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});
+  const el=document.createElement('div');el.className='land t'+m.i;el.style.top=y1+'px';
+  el.innerHTML=`<div class="pw"><div class="orb">${Array.from({length:n},(_,k)=>`<span style="--a:${(k*360/n).toFixed(1)}deg">${gem(m.i,30)}</span>`).join('')}</div><div class="dw"><b style="--fs:${m.name.length>22?11:m.name.length>14?13:m.name.length>8?15:17}px">${esc(m.name)}</b></div></div>`;
+  const ln=document.createElement('div');ln.className='landline';ln.style.top=(y1+70)+'px';ln.innerHTML=`<span>${esc(m.name)}</span><span>${d1} m</span>`;
+  $('strip').append(ln,el);const dy=y0-y1;
+  el.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:2600,easing:'cubic-bezier(.7,0,.2,1)'});
+  $('play').classList.add('diving');$('play').classList.add('diving');
+  const g=$('gain');g.textContent=`↓ ${T[m.i].m} m`;g.classList.remove('go');void g.offsetWidth;g.classList.add('go');
+  const o=$('ocean');o.classList.add('sinking');clearTimeout(o.t);o.t=setTimeout(()=>o.classList.remove('sinking'),2600);
+  for(let k=0;k<8+m.i*3;k++){const b=document.createElement('i');b.className='burst';b.style.left=(Math.random()*100)+'%';b.style.bottom=(-5+Math.random()*30)+'%';b.style.animationDelay=(Math.random()*.6)+'s';b.style.animationDuration=(1+Math.random()*1.2)+'s';o.appendChild(b);setTimeout(()=>b.remove(),3200)}
+  hud()}
+function next(){G.k++;if(G.k<G.qs.length)ask();else finish()}
+function finish(){const d=G.depth;
+  $('endTitle').textContent=G.score>=450?'Legendary dig':G.score>=250?'Deep dig':G.score>0?'Nice dig':'Rough ground';
+  $('endSum').innerHTML=`<b>${G.score}</b> points · <b>${d} m</b> deep · ${esc(zoneAt(d))}`;
+  $('resList').innerHTML=G.res.map((r,ix)=>`<li><div class="rrow">${r.m?gem(r.m.i,30):'<span></span>'}<div>${esc(r.q)}<small>${r.m?esc(r.m.name):'No answer'}</small></div><b style="color:${r.m?`var(--t${r.m.i})`:'var(--mute)'}">${r.m?'+'+T[r.m.i].p:'0'}</b></div>
+  <button class="ghost see" data-ix="${ix}" aria-expanded="false" aria-controls="ap${ix}">See all answers</button>
+  <div class="apanel" id="ap${ix}" hidden><input type="search" class="as" data-ix="${ix}" placeholder="Search answers" aria-label="Search answers" autocomplete="off"><div class="al"></div><p class="anone" hidden>No answers match that search.</p>
+  ${/^https:\/\//.test(SUGGEST_URL)?`<div class="sugg"><h2>Know one that isn’t here?</h2><a class="btn" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">Suggest an answer</a></div>`:''}</div></li>`).join('');
+  $('shareBox').textContent=`Wafollion 🌊 ${G.score} pts · ${d} m\n${G.res.map(r=>r.m?T[r.m.i].e:'⬛').join('')}`;$('copyMsg').textContent='';show('end')}
+
+async function copy(text,msgEl,box){try{await navigator.clipboard.writeText(text);msgEl.textContent='Copied.'}catch(e){if(box){box.focus();box.select&&box.select()}msgEl.textContent='Copy was blocked. Press and hold the text to copy it.'}}
+
+function confirmBtn(b,label,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const old=b.textContent;b.textContent=label;setTimeout(()=>{delete b.dataset.armed;b.textContent=old},3000)}
+
+let editing=-1;
+function renderList(){$('qList').innerHTML=data.questions.map((q,i)=>{const n=q.t.reduce((s,a)=>s+a.filter(x=>x.trim()).length,0);return`<div class="qcard"><div>${esc(q.q||'(no question text)')}<small>${n} answers</small></div><button class="ghost" data-ed="${i}">Edit</button><button class="warn" data-del="${i}">Delete</button></div>`}).join('')||'<p class="muted">No questions yet.</p>'}
+function openForm(i){editing=i;const q=i>=0?data.questions[i]:{q:'',t:[[],[],[],[],[]]};$('fQ').value=q.q;
+  $('fTiers').innerHTML=T.map((t,k)=>`<label for="fT${k}">${gem(k,22)}${t.n} answers · ${t.p} points</label><textarea id="fT${k}" spellcheck="false"></textarea>`).join('');
+  T.forEach((t,k)=>$('fT'+k).value=q.t[k].join('\n'));$('fErr').textContent='';$('form').hidden=false;$('addQ').hidden=true;$('form').scrollIntoView({behavior:'smooth'});$('fQ').focus()}
+function closeForm(){$('form').hidden=true;$('addQ').hidden=false;editing=-1}
+function openEditor(){renderList();closeForm();$('sPer').value=data.settings.per;$('sSecs').value=data.settings.secs;$('io').value='';$('ioMsg').textContent='';show('editor')}
+
+$('startBtn').onclick=start;
+$('editBtn').onclick=openEditor;
+$('guessForm').addEventListener('submit',e=>{e.preventDefault();const g=$('guess').value;if(!g.trim())return;const m=match(G.qs[G.k],g);
+  if(m)done(m,g);else{$('fb').textContent=`“${g.trim()}” isn’t on the list. Try another.`;const f=$('guessForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('guess').select()}});
+$('reveal').addEventListener('click',e=>{if(e.target.id==='nextBtn')next()});
+$('copyShare').onclick=()=>copy($('shareBox').textContent,$('copyMsg'));
+$('againBtn').onclick=start;
+$('homeBtn').onclick=()=>{homeInfo();show('home')};
+$('edDone').onclick=()=>{homeInfo();show('home')};
+$('addQ').onclick=()=>openForm(-1);
+$('fCancel').onclick=closeForm;
+$('fSave').onclick=()=>{const q=$('fQ').value.trim();const t=T.map((x,k)=>$('fT'+k).value.split('\n').map(s=>s.trim()).filter(Boolean));
+  if(!q){$('fErr').textContent='Write the question first.';return}if(!t.some(a=>a.length)){$('fErr').textContent='Add at least one answer.';return}
+  if(editing>=0)data.questions[editing]={q,t,custom:true};else data.questions.push({q,t,custom:true});save();renderList();closeForm()};
+$('fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;data.settings.font=b.dataset.font;save();applyFont()});
+$('qList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed!==undefined)openForm(+b.dataset.ed);
+  if(b.dataset.del!==undefined)confirmBtn(b,'Tap to confirm',()=>{data.questions.splice(+b.dataset.del,1);save();renderList();closeForm()})});
+const num=(el,lo,hi,key)=>el.addEventListener('change',()=>{const v=Math.min(hi,Math.max(lo,parseInt(el.value)||data.settings[key]));el.value=v;data.settings[key]=v;save()});
+num($('sPer'),1,30,'per');num($('sSecs'),5,120,'secs');
+$('exp').onclick=()=>{const s=JSON.stringify(data);$('io').value=s;copy(s,$('ioMsg'),$('io'))};
+$('imp').onclick=()=>{try{let d=JSON.parse($('io').value);if(Array.isArray(d))d={questions:d};if(!valid(d))throw 0;data={settings:Object.assign({per:7,secs:25},d.settings),questions:d.questions};openEditor();save()}catch(e){$('ioMsg').textContent='That text isn’t a Wafollion backup. Paste the whole thing and try again.'}};
+$('reset').onclick=e=>confirmBtn(e.target,'Tap again to reset',()=>{data=clone(BAKED);save();openEditor();applyFont()});
+
+$('legend').innerHTML=T.map((t,i)=>`<li>${gem(i,28)}<span>${t.n} <span class="muted">${t.p} pts</span></span></li>`).join('');
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/viewform';
+const SUGGEST_URL='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/viewform';
+function drawAnswers(ix){const pn=$('ap'+ix),q=G.qs[ix],r=G.res[ix],me=r.m?r.m.name:'',f=key(pn.querySelector('.as').value);let n=0;
+  pn.querySelector('.al').innerHTML=[4,3,2,1,0].map(i=>{const items=q.t[i].filter(x=>x.trim()).filter(x=>!f||x.split('/').some(a=>key(a).includes(f)));n+=items.length;if(!items.length)return'';
+    return`<div class="tier"><h3>${gem(i,28)}${esc(T[i].n)} <small>${T[i].p} pts · ${items.length}</small></h3><div class="chips">${items.map(x=>{const [m,...al]=x.split('/').map(y=>y.trim());return`<span class="${m===me?'me':''}">${esc(m)}${al.length?` <em>(${esc(al.join(', '))})</em>`:''}</span>`}).join('')}</div></div>`}).join('');
+  pn.querySelector('.anone').hidden=n>0}
+$('resList').addEventListener('click',e=>{const b=e.target.closest('button.see');if(!b)return;const ix=+b.dataset.ix,pn=$('ap'+ix),open=pn.hidden;
+  if(open)drawAnswers(ix);pn.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'Hide answers':'See all answers'});
+$('resList').addEventListener('input',e=>{if(e.target.classList.contains('as'))drawAnswers(+e.target.dataset.ix)});
+if(/^https:\/\//.test(FORM_URL)){$('inqLink').href=FORM_URL;$('inqBox').hidden=false}
+applyFont();
+homeInfo();
+(async()=>{try{if(!window.claude)return;
+  const u=await claude.use('user');if(u&&(await u.canEdit()||await u.isOwner()))$('editBtn').hidden=false;
+  const db=await claude.use('db');if(!db)return;DB=db;
+  const sn=await db.doc('game/questions').get();if(sn.exists){const v=clone(sn.data());if(valid(v)){v.settings=Object.assign({per:7,secs:25},v.settings);data=v;applyFont();homeInfo()}}
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
