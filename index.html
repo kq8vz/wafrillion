@@ -389,7 +389,7 @@ $('startBtn').onclick=start;
 $('editBtn').onclick=openEditor;
 $('guessForm').addEventListener('submit',e=>{e.preventDefault();const g=$('guess').value;if(!g.trim())return;const m=match(G.qs[G.k],g);
   $('ac').hidden=true;
-  if(m&&m.d>0){pend={m,g};$('acText').textContent=`Autocorrect to “${m.name}”?`;$('ac').hidden=false;$('fb').textContent='';$('acYes').focus();return}
+  if(m&&(m.d>0||key(g)!==key(m.name))){pend={m,g};$('acText').textContent=`Autocorrect to “${m.name}”?`;$('ac').hidden=false;$('fb').textContent='';$('acYes').focus();return}
   if(m)done(m,g);else{$('fb').textContent=`“${g.trim()}” isn’t on the list. Try another.`;const f=$('guessForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('guess').select()}});
 $('reveal').addEventListener('click',e=>{if(e.target.id==='nextBtn')next()});
 let pend=null;
