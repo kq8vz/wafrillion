@@ -133,7 +133,8 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
     <button class="ghost" id="editBtn" hidden>Edit questions</button>
   </div>
   <p class="small muted" id="hInfo"></p>
-  <p class="small muted" style="opacity:.6">Version 15 · autocorrect on</p>
+  <p class="small muted" style="opacity:.85;margin-top:10px">Not affiliated with Waterford School.</p>
+  <p class="small muted" style="opacity:.6">Version 17 · autocorrect on</p>
 </main>
 
 <style>
@@ -231,11 +232,30 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
 .gform textarea{min-height:110px;text-align:start}.gform input{text-align:start}
 .gform button{width:100%;margin-top:10px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--acc);color:#1d2658;font-weight:700;text-decoration:none}
+#stats{margin:0 0 20px;padding:16px;border-radius:16px;background:linear-gradient(160deg,#16205ee6,#0a1030e6);border:1.5px solid #ffffff24}
+.pct{font-size:17px;margin-bottom:16px}.pct b{color:var(--acc)}
+.pbar{height:12px;border-radius:8px;background:#ffffff18;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8cc4d6,var(--acc));border-radius:8px;transition:width 1.2s ease}
+#stats h3{margin:0 0 10px;font:var(--hw) 17px var(--hf),sans-serif}
+.arow{margin-bottom:12px}
+.arow .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+.arow .lab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atrk{position:relative;height:14px;border-radius:7px;background:#ffffff14}
+.atrk i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#8cc4d6aa}
+.atrk b{position:absolute;top:-3px;width:4px;height:20px;border-radius:2px;background:var(--acc);margin-left:-2px}
+.akey{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}
+.akey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 #shareBox{white-space:pre-wrap;background:#151c47;border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;font:inherit}
 </style>
 <main class="wrap" id="end" hidden>
   <h1 id="endTitle">Nice dig</h1>
   <p class="big" id="endSum"></p>
+  <section id="stats" hidden>
+    <div class="pct"><span id="pctText">Comparing with today’s players…</span><div class="pbar"><i id="pctFill"></i></div></div>
+    <h3>Average points per question</h3>
+    <div id="avgChart"></div>
+    <p class="small muted" id="statNote"></p>
+  </section>
   <ul class="res" id="resList"></ul>
   <pre id="shareBox"></pre>
   <div class="row">
@@ -447,6 +467,23 @@ function dive(m){const n=3+m.i,vh=innerHeight,d0=G.depth-T[m.i].m,d1=G.depth;
   for(let k=0;k<8+m.i*3;k++){const b=document.createElement('i');b.className='burst';b.style.left=(Math.random()*100)+'%';b.style.bottom=(-5+Math.random()*30)+'%';b.style.animationDelay=(Math.random()*.6)+'s';b.style.animationDuration=(1+Math.random()*1.2)+'s';o.appendChild(b);setTimeout(()=>b.remove(),3200)}
   hud()}
 function next(){G.k++;if(G.k<G.qs.length)ask();else finish()}
+const SCORES={post:'',day:'',score:'',results:'',csv:''};
+const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+function csvRows(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+async function stats(){if(!SCORES.post||!SCORES.csv)return;const box=$('stats');box.hidden=false;const day=today(),mine=G.score;
+  const resStr=G.res.map(r=>`${r.q}=${r.m?T[r.m.i].p:0}`).join('||');
+  try{await fetch(SCORES.post,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SCORES.day]:day,[SCORES.score]:String(mine),[SCORES.results]:resStr})})}catch(e){}
+  let rows=[];try{const r=await fetch(SCORES.csv+(SCORES.csv.includes('?')?'&':'?')+'t='+Date.now());rows=csvRows(await r.text())}catch(e){$('pctText').textContent='Couldn’t load today’s scores right now.';$('avgChart').innerHTML='';return}
+  const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase()),iD=h.indexOf('day'),iS=h.indexOf('score'),iR=h.indexOf('results');
+  const recs=rows.filter(r=>r.length>Math.max(iD,iS,iR)&&r[iS]!=='').map(r=>({day:r[iD].trim(),score:+r[iS],res:r[iR]}));
+  const tod=recs.filter(r=>r.day===day);
+  if(!tod.length){$('pctText').textContent='You’re one of the first divers today!';$('pctFill').style.width='100%'}
+  else{const pct=Math.round(100*tod.filter(r=>r.score<mine).length/tod.length);$('pctText').innerHTML=`Better than <b>${pct}%</b> of today’s players`;requestAnimationFrame(()=>$('pctFill').style.width=pct+'%')}
+  const sums={};for(const r of recs)for(const part of (r.res||'').split('||')){const k=part.lastIndexOf('=');if(k<1)continue;const q=part.slice(0,k),v=+part.slice(k+1);if(isNaN(v))continue;(sums[q]=sums[q]||[0,0]);sums[q][0]+=v;sums[q][1]++}
+  $('avgChart').innerHTML=G.res.map(r=>{const a=sums[r.q],avg=a?Math.round(a[0]/a[1]):null,me=r.m?T[r.m.i].p:0;
+    return`<div class="arow"><div class="lab"><span>${esc(r.q)}</span><span>${avg===null?'no data yet':'avg '+avg+' pts'}</span></div><div class="atrk"><i style="width:${avg||0}%"></i><b style="left:${me}%" title="You: ${me}"></b></div></div>`}).join('')
+    +'<div class="akey"><span><i style="background:#8cc4d6aa"></i>Average</span><span><i style="background:var(--acc)"></i>You</span></div>';
+  $('statNote').textContent=`Based on ${recs.length} game${recs.length===1?'':'s'} so far. Scores update every few minutes.`}
 function finish(){const d=G.depth;
   $('endTitle').textContent=G.score>=450?'Legendary dig':G.score>=250?'Deep dig':G.score>0?'Nice dig':'Rough ground';
   $('endSum').innerHTML=`<b>${G.score}</b> points · <b>${d} m</b> deep · ${esc(zoneAt(d))}`;
@@ -454,7 +491,7 @@ function finish(){const d=G.depth;
   <button class="ghost see" data-ix="${ix}" aria-expanded="false" aria-controls="ap${ix}">See all answers</button>
   <div class="apanel" id="ap${ix}" hidden><input type="search" class="as" data-ix="${ix}" placeholder="Search answers" aria-label="Search answers" autocomplete="off"><div class="al"></div><p class="anone" hidden>No answers match that search.</p>
   <form class="sugg gform" data-ix="${ix}" autocomplete="off"><h2>Know one that isn’t here?</h2><input name="msg" placeholder="Type an answer to add" aria-label="Suggest an answer" required><button>Submit</button><p class="small" aria-live="polite"></p></form></div></li>`).join('');
-  $('shareBox').textContent=`Wafollion 🌊 ${G.score} pts · ${d} m\n${G.res.map(r=>r.m?T[r.m.i].e:'⬛').join('')}`;$('copyMsg').textContent='';show('end')}
+  $('shareBox').textContent=`Wafollion 🌊 ${G.score} pts · ${d} m\n${G.res.map(r=>r.m?T[r.m.i].e:'⬛').join('')}`;$('copyMsg').textContent='';$('stats').hidden=true;show('end');stats()}
 
 async function copy(text,msgEl,box){try{await navigator.clipboard.writeText(text);msgEl.textContent='Copied.'}catch(e){if(box){box.focus();box.select&&box.select()}msgEl.textContent='Copy was blocked. Press and hold the text to copy it.'}}
 
@@ -478,7 +515,7 @@ $('reveal').addEventListener('click',e=>{if(e.target.id==='nextBtn')next()});
 let pend=null;
 $('acYes').onclick=()=>{if(!pend)return;const p=pend;pend=null;$('ac').hidden=true;done(p.m,p.g)};
 $('acNo').onclick=()=>{pend=null;$('ac').hidden=true;$('guess').select();$('guess').focus()};
-$('copyShare').onclick=()=>copy($('shareBox').textContent,$('copyMsg'));
+$('copyShare').onclick=()=>copy($('shareBox').textContent+'\n\nPlay Wafollion at https://wafollion.github.io/wafollion/',$('copyMsg'));
 $('againBtn').onclick=start;
 $('homeBtn').onclick=()=>{homeInfo();show('home')};
 $('edDone').onclick=()=>{homeInfo();show('home')};
