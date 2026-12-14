@@ -134,7 +134,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
   </div>
   <p class="small muted" id="hInfo"></p>
   <p class="small muted" style="opacity:.85;margin-top:10px">Not affiliated with Waterford School.</p>
-  <p class="small muted" style="opacity:.6">Version 17 · autocorrect on</p>
+  <p class="small muted" style="opacity:.6">Version 18 · autocorrect on</p>
 </main>
 
 <style>
@@ -467,15 +467,15 @@ function dive(m){const n=3+m.i,vh=innerHeight,d0=G.depth-T[m.i].m,d1=G.depth;
   for(let k=0;k<8+m.i*3;k++){const b=document.createElement('i');b.className='burst';b.style.left=(Math.random()*100)+'%';b.style.bottom=(-5+Math.random()*30)+'%';b.style.animationDelay=(Math.random()*.6)+'s';b.style.animationDuration=(1+Math.random()*1.2)+'s';o.appendChild(b);setTimeout(()=>b.remove(),3200)}
   hud()}
 function next(){G.k++;if(G.k<G.qs.length)ask();else finish()}
-const SCORES={post:'',day:'',score:'',results:'',csv:''};
-const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const SCORES={post:'https://docs.google.com/forms/d/e/1FAIpQLSfaEfn6kVdH9MJ4ar1w6ss61bwyxoKvXVKzogFMGqfElCwOTQ/formResponse',day:'entry.1253231432',score:'entry.891198679',results:'entry.2073195266',csv:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTHZGPwCCQlk584wOJPzBGSBZhiRbpalDqGsHydEiL4rnFKRZ0LfTeMby8CsbUnDwFkXTObAf50xx5r/pub?gid=1678466025&single=true&output=csv'};
+const today=()=>{const t=new Date();return`d${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`};
 function csvRows(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function stats(){if(!SCORES.post||!SCORES.csv)return;const box=$('stats');box.hidden=false;const day=today(),mine=G.score;
   const resStr=G.res.map(r=>`${r.q}=${r.m?T[r.m.i].p:0}`).join('||');
   try{await fetch(SCORES.post,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SCORES.day]:day,[SCORES.score]:String(mine),[SCORES.results]:resStr})})}catch(e){}
   let rows=[];try{const r=await fetch(SCORES.csv+(SCORES.csv.includes('?')?'&':'?')+'t='+Date.now());rows=csvRows(await r.text())}catch(e){$('pctText').textContent='Couldn’t load today’s scores right now.';$('avgChart').innerHTML='';return}
   const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase()),iD=h.indexOf('day'),iS=h.indexOf('score'),iR=h.indexOf('results');
-  const recs=rows.filter(r=>r.length>Math.max(iD,iS,iR)&&r[iS]!=='').map(r=>({day:r[iD].trim(),score:+r[iS],res:r[iR]}));
+  const recs=rows.map(r=>{const c=r.slice(1).map(x=>x.trim());const day=c.find(x=>/^d\d{8}$/.test(x)),res=c.find(x=>x.includes('=')),sc=c.find(x=>/^\d+$/.test(x));return day&&sc!==undefined?{day,score:+sc,res:res||''}:null}).filter(Boolean);
   const tod=recs.filter(r=>r.day===day);
   if(!tod.length){$('pctText').textContent='You’re one of the first divers today!';$('pctFill').style.width='100%'}
   else{const pct=Math.round(100*tod.filter(r=>r.score<mine).length/tod.length);$('pctText').innerHTML=`Better than <b>${pct}%</b> of today’s players`;requestAnimationFrame(()=>$('pctFill').style.width=pct+'%')}
