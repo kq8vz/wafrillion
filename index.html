@@ -115,6 +115,10 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
 #qText{font-size:clamp(22px,5vw,34px);max-width:22ch;overflow-wrap:anywhere;text-shadow:0 2px 14px #0009}
 #guessForm{display:flex;gap:10px}
 #guessForm input{flex:1}
+#ac{margin-top:12px;background:#1d2658e8;border:2px solid var(--acc);border-radius:14px;padding:12px 14px;text-align:center;animation:rup .35s ease both}
+#ac .row{justify-content:center;margin-top:10px}
+#ac button{min-width:110px}
+#acText{font-weight:600}
 #fb{min-height:26px;margin-top:10px;color:var(--pink);font-weight:500}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -134,6 +138,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
       <input id="guess" placeholder="Type an answer" aria-label="Your answer" autocapitalize="off" spellcheck="false">
       <button>Go</button>
     </form>
+    <div id="ac" hidden><span id="acText"></span><div class="row"><button type="button" id="acYes">Yes</button><button type="button" class="ghost" id="acNo">No</button></div></div>
     <div id="fb" aria-live="polite"></div>
   </div>
   <div id="reveal" hidden aria-live="polite"></div>
@@ -331,7 +336,7 @@ function hud(){const d=G.depth;$('ocean').style.backgroundColor=colorAt(d);$('ra
   $('dark').style.opacity=Math.min(.85,d/500).toFixed(2);
   $('strip').style.transform=`translateY(${48-Math.min(d,MAXD)*PX}px)`;$('zone').textContent=zoneAt(d)}
 function ask(){$('play').classList.remove('diving');{const el=$('qText').parentNode;el.classList.remove('qin');void el.offsetWidth;el.classList.add('qin')}document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});const q=G.qs[G.k];$('qNum').textContent=G.k+1;$('qText').textContent=q.q;hud();
-  $('askArea').hidden=true;$('reveal').hidden=true;$('fb').textContent='';$('guess').value='';
+  $('askArea').hidden=true;$('reveal').hidden=true;$('fb').textContent='';$('ac').hidden=true;pend=null;$('guess').value='';
   clearInterval(timer);$('barFill').style.width='100%';$('bar').classList.remove('low');
   const tok=++askTok;setTimeout(()=>{if(tok!==askTok||!G||$('play').hidden)return;const a=$('askArea');a.hidden=false;a.classList.remove('qin');void a.offsetWidth;a.classList.add('qin');$('guess').focus();
     end=Date.now()+data.settings.secs*1000;timer=setInterval(tick,100);tick()},2000)}
@@ -383,8 +388,13 @@ function openEditor(){renderList();closeForm();$('sPer').value=data.settings.per
 $('startBtn').onclick=start;
 $('editBtn').onclick=openEditor;
 $('guessForm').addEventListener('submit',e=>{e.preventDefault();const g=$('guess').value;if(!g.trim())return;const m=match(G.qs[G.k],g);
+  $('ac').hidden=true;
+  if(m&&m.d>0){pend={m,g};$('acText').textContent=`Autocorrect to “${m.name}”?`;$('ac').hidden=false;$('fb').textContent='';$('acYes').focus();return}
   if(m)done(m,g);else{$('fb').textContent=`“${g.trim()}” isn’t on the list. Try another.`;const f=$('guessForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('guess').select()}});
 $('reveal').addEventListener('click',e=>{if(e.target.id==='nextBtn')next()});
+let pend=null;
+$('acYes').onclick=()=>{if(!pend)return;const p=pend;pend=null;$('ac').hidden=true;done(p.m,p.g)};
+$('acNo').onclick=()=>{pend=null;$('ac').hidden=true;$('guess').select();$('guess').focus()};
 $('copyShare').onclick=()=>copy($('shareBox').textContent,$('copyMsg'));
 $('againBtn').onclick=start;
 $('homeBtn').onclick=()=>{homeInfo();show('home')};
