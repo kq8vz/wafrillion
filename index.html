@@ -134,7 +134,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
   </div>
   <p class="small muted" id="hInfo"></p>
   <p class="small muted" style="opacity:.85;margin-top:10px">Not affiliated with Waterford School.</p>
-  <p class="small muted" style="opacity:.6">Version 18 · autocorrect on</p>
+  <p class="small muted" style="opacity:.6">Version 19 · autocorrect on</p>
 </main>
 
 <style>
@@ -288,6 +288,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
 .res .see{width:100%;margin-top:8px;min-height:40px;font-size:15px}
 .apanel{margin-top:12px}
 .apanel input{margin-bottom:12px}
+.lock p{margin:0 0 10px}.lock .row{flex-wrap:nowrap}.lock input{flex:1}.lerr{color:var(--pink);min-height:1em}
 .anone{color:var(--mute)}
 .sugg{margin-top:16px;padding-top:14px;border-top:2px solid var(--line);text-align:center}
 .sugg h2{font-size:19px;color:var(--acc)}
@@ -537,13 +538,20 @@ $('reset').onclick=e=>confirmBtn(e.target,'Tap again to reset',()=>{data=clone(B
 $('legend').innerHTML=T.map((t,i)=>`<li>${gem(i,28)}<span>${t.n} <span class="muted">${t.p} pts</span></span></li>`).join('');
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/viewform';
 const SUGGEST_URL='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/viewform';
-function drawAnswers(ix){const pn=$('ap'+ix),q=G.qs[ix],r=G.res[ix],me=r.m?r.m.name:'',f=key(pn.querySelector('.as').value);let n=0;
+let unlocked=false;
+const ph=v=>{let h=5381;for(const c of v)h=((h*33)^c.charCodeAt(0))>>>0;return h};
+const locked=q=>/brooklyn/i.test(q.q)&&!unlocked;
+function lockForm(ix){const pn=$('ap'+ix);pn.querySelector('.as').hidden=true;pn.querySelector('.anone').hidden=true;
+  pn.querySelector('.al').innerHTML=`<form class="lock" data-ix="${ix}"><p>🔒 These answers are locked. Enter the passcode to see them.</p><div class="row"><input type="password" inputmode="numeric" autocomplete="off" aria-label="Passcode" placeholder="Passcode"><button>Unlock</button></div><p class="small lerr" aria-live="polite"></p></form>`}
+function drawAnswers(ix){if(locked(G.qs[ix])){lockForm(ix);return}$('ap'+ix).querySelector('.as').hidden=false;const pn=$('ap'+ix),q=G.qs[ix],r=G.res[ix],me=r.m?r.m.name:'',f=key(pn.querySelector('.as').value);let n=0;
   pn.querySelector('.al').innerHTML=[4,3,2,1,0].map(i=>{const items=q.t[i].filter(x=>x.trim()).filter(x=>!f||x.split('/').some(a=>key(a).includes(f)));n+=items.length;if(!items.length)return'';
     return`<div class="tier"><h3>${gem(i,28)}${esc(T[i].n)} <small>${T[i].p} pts · ${items.length}</small></h3><div class="chips">${items.map(x=>{const [m,...al]=x.split('/').map(y=>y.trim());return`<span class="${m===me?'me':''}">${esc(m)}${al.length?` <em>(${esc(al.join(', '))})</em>`:''}</span>`}).join('')}</div></div>`}).join('');
   pn.querySelector('.anone').hidden=n>0}
 $('resList').addEventListener('click',e=>{const b=e.target.closest('button.see');if(!b)return;const ix=+b.dataset.ix,pn=$('ap'+ix),open=pn.hidden;
   if(open)drawAnswers(ix);pn.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'Hide answers':'See all answers'});
 $('resList').addEventListener('submit',e=>{const f=e.target.closest('form.sugg');if(!f)return;e.preventDefault();gsend(f,'Answer suggestion: '+G.qs[+f.dataset.ix].q)});
+$('resList').addEventListener('submit',e=>{const f=e.target.closest('form.lock');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();
+  if(ph(v)===2085846786){unlocked=true;G.qs.forEach((q,i)=>{const pn=$('ap'+i);if(pn&&!pn.hidden)drawAnswers(i)})}else{f.querySelector('.lerr').textContent='Wrong passcode. Try again.';f.querySelector('input').select()}});
 $('resList').addEventListener('input',e=>{if(e.target.classList.contains('as'))drawAnswers(+e.target.dataset.ix)});
 const GF='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/formResponse';
 async function gsend(f,which){const v=f.msg.value.trim(),st=f.querySelector('p.small'),b=f.querySelector('button');if(!v)return;
