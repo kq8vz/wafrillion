@@ -148,6 +148,8 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
 .more{margin-top:34px;padding-top:24px;border-top:2px solid var(--line);text-align:center}
 .more h2{font-size:28px;color:var(--acc)}
 .more>p{margin:6px 0 14px}
+.gform textarea{min-height:110px;text-align:start}.gform input{text-align:start}
+.gform button{width:100%;margin-top:10px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--acc);color:#1d2658;font-weight:700;text-decoration:none}
 #shareBox{white-space:pre-wrap;background:#151c47;border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;font:inherit}
 </style>
@@ -164,10 +166,12 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
   <p class="small muted" id="copyMsg" aria-live="polite"></p>
   <section class="more">
     <h2>Rest is still in making!</h2>
-    <div id="inqBox" hidden>
-      <p>Any inquiries enter below</p>
-      <a class="btn" id="inqLink" href="#" target="_blank" rel="noopener">Send an inquiry</a>
-    </div>
+    <p>Any inquiries enter below</p>
+    <form id="inq" class="gform" autocomplete="off">
+      <textarea name="msg" placeholder="Type your message" aria-label="Your message" required></textarea>
+      <button>Submit</button>
+      <p class="small" aria-live="polite"></p>
+    </form>
   </section>
 </main>
 
@@ -361,7 +365,7 @@ function finish(){const d=G.depth;
   $('resList').innerHTML=G.res.map((r,ix)=>`<li><div class="rrow">${r.m?gem(r.m.i,30):'<span></span>'}<div>${esc(r.q)}<small>${r.m?esc(r.m.name):'No answer'}</small></div><b style="color:${r.m?`var(--t${r.m.i})`:'var(--mute)'}">${r.m?'+'+T[r.m.i].p:'0'}</b></div>
   <button class="ghost see" data-ix="${ix}" aria-expanded="false" aria-controls="ap${ix}">See all answers</button>
   <div class="apanel" id="ap${ix}" hidden><input type="search" class="as" data-ix="${ix}" placeholder="Search answers" aria-label="Search answers" autocomplete="off"><div class="al"></div><p class="anone" hidden>No answers match that search.</p>
-  ${/^https:\/\//.test(SUGGEST_URL)?`<div class="sugg"><h2>Know one that isn’t here?</h2><a class="btn" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">Suggest an answer</a></div>`:''}</div></li>`).join('');
+  <form class="sugg gform" data-ix="${ix}" autocomplete="off"><h2>Know one that isn’t here?</h2><input name="msg" placeholder="Type an answer to add" aria-label="Suggest an answer" required><button>Submit</button><p class="small" aria-live="polite"></p></form></div></li>`).join('');
   $('shareBox').textContent=`Wafollion 🌊 ${G.score} pts · ${d} m\n${G.res.map(r=>r.m?T[r.m.i].e:'⬛').join('')}`;$('copyMsg').textContent='';show('end')}
 
 async function copy(text,msgEl,box){try{await navigator.clipboard.writeText(text);msgEl.textContent='Copied.'}catch(e){if(box){box.focus();box.select&&box.select()}msgEl.textContent='Copy was blocked. Press and hold the text to copy it.'}}
@@ -409,8 +413,15 @@ function drawAnswers(ix){const pn=$('ap'+ix),q=G.qs[ix],r=G.res[ix],me=r.m?r.m.n
   pn.querySelector('.anone').hidden=n>0}
 $('resList').addEventListener('click',e=>{const b=e.target.closest('button.see');if(!b)return;const ix=+b.dataset.ix,pn=$('ap'+ix),open=pn.hidden;
   if(open)drawAnswers(ix);pn.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'Hide answers':'See all answers'});
+$('resList').addEventListener('submit',e=>{const f=e.target.closest('form.sugg');if(!f)return;e.preventDefault();gsend(f,'Answer suggestion: '+G.qs[+f.dataset.ix].q)});
 $('resList').addEventListener('input',e=>{if(e.target.classList.contains('as'))drawAnswers(+e.target.dataset.ix)});
-if(/^https:\/\//.test(FORM_URL)){$('inqLink').href=FORM_URL;$('inqBox').hidden=false}
+const GF='https://docs.google.com/forms/d/e/1FAIpQLSfzy9HoVzk0K2UwEYtLWU2-n_f6iioQhxUdFAUVVS2AtnNYXQ/formResponse';
+async function gsend(f,which){const v=f.msg.value.trim(),st=f.querySelector('p.small'),b=f.querySelector('button');if(!v)return;
+  b.disabled=true;st.textContent='Sending…';
+  const body=new URLSearchParams({'entry.176648662':'__other_option__','entry.176648662.other_option_response':which,'entry.121440732':v});
+  try{await fetch(GF,{method:'POST',mode:'no-cors',body});f.reset();st.textContent='Submission success!'}catch(e){st.textContent='Couldn’t send. Check your connection and try again.'}
+  b.disabled=false}
+$('inq').addEventListener('submit',e=>{e.preventDefault();gsend(e.target,'General inquiry')});
 applyFont();
 homeInfo();
 (async()=>{try{if(!window.claude)return;
