@@ -275,6 +275,13 @@ button,#guess,.res .see,#shareBox,.copt{border-radius:999px!important}
 @media (max-width:600px){.prinpop .pf{width:74px!important}}
 
 #askArea{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+
+.hname{margin-top:6px!important}
+@media (max-height:720px){#play .qcard .hint{display:none}.prinpop .pf{width:64px!important}}
+
+/* while diving the question is hidden, so his bubble grows upward into that space and never touches the answer */
+body.pdive .prinpop .say{position:absolute!important;left:100%;bottom:8px;margin:0 0 0 10px!important;width:max-content}
+body.pdive .prinpop .say::after{top:auto!important;bottom:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -363,8 +370,8 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
   </div>
   <div class="hname" id="hNameRow" hidden><label for="hName">Leaderboard name</label><input id="hName" maxlength="18" autocomplete="off" spellcheck="false"></div>
   <p class="small muted" id="hInfo"></p>
-  <p class="small muted" style="opacity:.85;margin-top:10px">Not affiliated with Waterford School.</p>
-  <p class="small muted" style="opacity:.6">Version 43 · iphone box</p>
+  <p class="small muted" style="opacity:.85;margin-top:6px">Not affiliated with Waterford School.</p>
+  <p class="small muted" style="opacity:.6">Version 46 · jc rj</p>
 </main>
 
 <style>
@@ -724,7 +731,7 @@ const SAYS={angry:['Look what you did. No dinner tonight!','Plankton?! I’ve se
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const moodOf=i=>i==null||i===0?'angry':i===1?'meh':i===2?'happy':'wow';
 function prinPop(i){clearTimeout(SAYT);const el=$('prinPop'),md=moodOf(i);el.className='prinpop '+md;el.style.opacity='';posPrin();el.querySelector('.pf').innerHTML=principal(md);el.querySelector('.say').textContent=(i==null?'Out of time?! ':'')+pick(SAYS[md]).replace(/^Out of time\?! /,'');el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');sayIn(el.querySelector('.say'))}
-let PTOP=0,PBOT=0;function posPrin(){const el=$('prinPop');if(!$('play').classList.contains('diving')){const q=$('qText').parentNode.getBoundingClientRect();if(q.height)PTOP=Math.max(PTOP,Math.round(Math.max(84,q.bottom+6)))}if(PTOP){el.style.top=PTOP+'px';const h=el.querySelector('.pf').getBoundingClientRect().height;if(h)PBOT=PTOP+h}}
+let PTOP=0,PBOT=0;function posPrin(){const el=$('prinPop');if(!PTOP&&!$('play').hidden&&G&&G.qs){const qt=$('qText'),card=qt.parentNode,keep=qt.textContent;let mx=0;for(const qq of G.qs){qt.textContent=qq.q;mx=Math.max(mx,card.getBoundingClientRect().bottom)}qt.textContent=keep;if(mx)PTOP=Math.round(Math.max(84,mx+6))}if(PTOP){el.style.top=PTOP+'px';const h=el.querySelector('.pf').getBoundingClientRect().height;if(h)PBOT=PTOP+h}}
 function sayIn(b){b.classList.remove('sayin');void b.offsetWidth;b.classList.add('sayin')}
 function prinIdle(){const el=$('prinPop');el.className='prinpop idle';el.querySelector('.pf').innerHTML=principal('happy');el.hidden=false;posPrin()}
 const NUDGE=['Type! Where did your brain go?','Hello? Anybody in there?','The fish won’t catch themselves.','Tick tock, student.','I don’t have all day. Well, I do. I’m fishing.','Any answer! Even a wrong one!','Did you fall asleep in my boat?'],
@@ -738,7 +745,7 @@ function nudgeCheck(left){if($('askArea').hidden||$('play').hidden)return;const 
   if(now-lastType>6500&&now-nudgeAt>7000&&left>5500){nudgeAt=now;prinSay(pick(NUDGE),'meh')}}
 function prinHide(){const el=$('prinPop');if(el)el.hidden=true}
 
-const BAKED={"questions": [{"custom": true, "q": "brooklyn lee's crush", "t": [["adam deng", "justin chen", "ryan jiang"], ["dylan kirk", "jiajia imel"], ["sam downey", "mat barzal"], ["john bowler", "court maloof"], ["lily feng"]]}, {"custom": true, "q": "asian ethnicities at waterford", "t": [["chinese"], ["indian"], ["korean", "vietnamese"], ["japanese", "thai", "mongolian"], ["turkish"]]}, {"custom": true, "q": "couples (old or current)", "t": [["maya portnoy and shawn piao", "cora barshied and pierce hauber", "renata begin and aaron cao"], ["sophia wojo and kirkham tingey", "hannah kwon and everett jardine"], ["lucy terp and ammon flowers", "gwen bateman and mac jones", "wynn beckham and lila riepe", "axel solander and lila riepe", "norea and renata begin"], ["everett jardine and adele barshied"], []]}], "settings": {"font": "pixel", "per": 7, "secs": 25}};
+const BAKED={"questions": [{"custom": true, "q": "brooklyn lee's crush", "t": [["adam deng", "jc", "rj"], ["dylan kirk", "jiajia imel"], ["sam downey", "mat barzal"], ["john bowler", "court maloof"], ["lily feng"]]}, {"custom": true, "q": "asian ethnicities at waterford", "t": [["chinese"], ["indian"], ["korean", "vietnamese"], ["japanese", "thai", "mongolian"], ["turkish"]]}, {"custom": true, "q": "couples (old or current)", "t": [["maya portnoy and shawn piao", "cora barshied and pierce hauber", "renata begin and aaron cao"], ["sophia wojo and kirkham tingey", "hannah kwon and everett jardine"], ["lucy terp and ammon flowers", "gwen bateman and mac jones", "wynn beckham and lila riepe", "axel solander and lila riepe", "norea and renata begin"], ["everett jardine and adele barshied"], []]}], "settings": {"font": "pixel", "per": 7, "secs": 25}};
 function valid(d){return d&&Array.isArray(d.questions)&&d.questions.every(q=>q&&typeof q.q==='string'&&Array.isArray(q.t)&&q.t.length===5&&q.t.every(a=>Array.isArray(a)))}
 function load(){return clone(BAKED)}
 let DB=null;
@@ -770,17 +777,20 @@ function pairMatch(q,g){const gw=g.normalize('NFD').replace(/[\u0300-\u036f]/g,'
   const hit=(p,used)=>{const parts=p.trim().split(/\s+/).map(key).filter(Boolean);for(let k=0;k<gw.length;k++){if(used.has(k))continue;if(parts.some(x=>lev(x,gw[k])<=room(x.length))){used.add(k);return true}}return false};
   for(let i=4;i>=0;i--)for(const line of q.t[i])for(const al of line.split('/')){const pr=al.split(/\s+and\s+|\s*&\s*|\s*\+\s*/i);if(pr.length!==2)continue;
     const u=new Set();if(hit(pr[0],u)&&hit(pr[1],u))return{i,d:0,name:line.split('/')[0].trim()}}return null}
-function match(q,g){const pm=pairMatch(q,g);if(pm)return pm;const gf=[...forms(g)];if(!gf[0])return null;let best=null;
-  for(let i=4;i>=0;i--)for(const line of q.t[i])for(const a of aliases(q,line)){for(const x of forms(a)){if(!x)continue;
+function match(q,g){const typed=g.trim().toLowerCase();
+  /* short answers like "jc" / "rj": must be typed exactly, never autocorrected */
+  for(let i=4;i>=0;i--)for(const line of q.t[i]){const nm=line.split('/')[0].trim();if(nm.length<=3&&typed===nm.toLowerCase())return{i,d:0,name:nm}}
+  const pm=pairMatch(q,g);if(pm)return pm;const gf=[...forms(g)];if(!gf[0])return null;let best=null;
+  for(let i=4;i>=0;i--)for(const line of q.t[i]){if(line.split('/')[0].trim().length<=3)continue;for(const a of aliases(q,line)){for(const x of forms(a)){if(!x)continue;
     let d=9;for(const y of gf)d=Math.min(d,lev(x,y));
-    if(d<=room(x.length)&&(!best||d<best.d))best={i,d,name:line.split('/')[0].trim()}}}
+    if(d<=room(x.length)&&(!best||d<best.d))best={i,d,name:line.split('/')[0].trim()}}}}
   return best}
 
 let SW=0;function show(id){const cur=['home','play','end','editor'].find(v=>!$(v).hidden);if(!cur||cur===id){swap(id);return}const t=++SW,vl=$('veil');vl.classList.add('on');setTimeout(()=>{if(t!==SW)return;swap(id);requestAnimationFrame(()=>vl.classList.remove('on'));if(id==='end'){diveLog();curve()}if(id==='play'){posPrin();flipLand()}},380)}
 let FLIPC=null;
 function flipStart(){const hf=$('homeFisher');if(!hf||$('home').hidden)return;const r=hf.getBoundingClientRect();if(!r.width)return;const c=document.createElement('div');c.className='flipF';c.innerHTML=principal('happy');Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});document.body.appendChild(c);hf.style.visibility='hidden';FLIPC=c}
 function flipLand(){const c=FLIPC;FLIPC=null;if(!c)return;const pp=$('prinPop');pp.style.opacity=0;pp.style.transition='none';posPrin();void pp.offsetWidth;requestAnimationFrame(()=>{pp.style.transition='';const t=pp.querySelector('.pf').getBoundingClientRect(),r=c.getBoundingClientRect();const k=t.width/r.width;c.animate([{transform:'none'},{transform:`translate(${t.left-r.left}px,${t.top-r.top}px) scale(${k})`}],{duration:950,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).onfinish=()=>{pp.style.opacity='';c.remove()}})}
-function swap(id){if(id!=='play'){$('askArea').hidden=true;$('reveal').hidden=true}if(id!=='play')prinHide();if(id==='home'){const h=$('homeFisher');if(h)h.style.visibility=''}for(const v of['home','play','end','editor'])$(v).hidden=v!==id;$('ocean').hidden=$('dark').hidden=!(id==='play'||id==='end'||id==='home');$('ocean').classList.toggle('homeview',id==='home');if(id==='home'){$('ocean').style.backgroundColor=colorAt(0);$('dark').style.opacity=0;$('strip').style.transform='translateY(48px)'}$('ocean').classList.toggle('ending',id==='end');window.scrollTo(0,0)}
+function swap(id){if(id!=='play')document.body.classList.remove('pdive');if(id!=='play'){$('askArea').hidden=true;$('reveal').hidden=true}if(id!=='play')prinHide();if(id==='home'){const h=$('homeFisher');if(h)h.style.visibility=''}for(const v of['home','play','end','editor'])$(v).hidden=v!==id;$('ocean').hidden=$('dark').hidden=!(id==='play'||id==='end'||id==='home');$('ocean').classList.toggle('homeview',id==='home');if(id==='home'){$('ocean').style.backgroundColor=colorAt(0);$('dark').style.opacity=0;$('strip').style.transform='translateY(48px)'}$('ocean').classList.toggle('ending',id==='end');window.scrollTo(0,0)}
 function homeInfo(){const n=data.questions.filter(q=>q.t.some(a=>a.length)).length;$('hSecs').textContent=data.settings.secs;$('hInfo').textContent=`${n} question${n===1?'':'s'} in the deck. Each game picks ${Math.min(n,data.settings.per)} at random.`}
 
 let G=null,timer=null,end=0;
@@ -802,7 +812,7 @@ let CAMOFF=0;function hud(){const d=G.depth;$('ocean').style.setProperty('--sun'
   $('dark').style.opacity=Math.min(.85,d/500).toFixed(2);
   $('strip').style.transform=`translateY(${48-Math.min(d,MAXD)*PX+CAMOFF}px)`;$('zone').textContent=zoneAt(d)}
 function prog(){$('prog').innerHTML=G.qs.map((q,i)=>{const r=G.res[i];return i<G.res.length?(r.m?`<i style="background:var(--t${r.m.i});border-color:var(--t${r.m.i})"></i>`:'<i class="miss"></i>'):`<i class="${i===G.k?'cur':''}"></i>`}).join('')}
-function ask(){prinIdle();$('play').classList.remove('diving');{const el=$('qText').parentNode;el.classList.remove('qin');void el.offsetWidth;el.classList.add('qin')}document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});const q=G.qs[G.k];$('qNum').textContent=$('qNum2').textContent=G.k+1;$('qText').textContent=q.q;hud();
+function ask(){document.body.classList.remove('pdive');prinIdle();$('play').classList.remove('diving');{const el=$('qText').parentNode;el.classList.remove('qin');void el.offsetWidth;el.classList.add('qin')}document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});const q=G.qs[G.k];$('qNum').textContent=$('qNum2').textContent=G.k+1;$('qText').textContent=q.q;hud();
   $('askArea').hidden=true;$('reveal').hidden=true;$('fb').textContent='';$('ac').hidden=true;pend=null;$('guess').value='';
   clearInterval(timer);$('barFill').style.strokeDashoffset=0;$('secs').textContent=data.settings.secs;$('bar').classList.remove('low');prog();
   ASK0=Date.now();const tok=++askTok;setTimeout(()=>{if(tok!==askTok||!G)return;const a=$('askArea');a.hidden=false;a.style.opacity='1';a.classList.remove('qin');void a.offsetWidth;a.classList.add('qin');vvFix();lastType=nudgeAt=Date.now();hurried=false;thought=false;lastSec=99;try{SFX.bubble()}catch(e){}try{$('guess').focus({preventScroll:true})}catch(e){}
@@ -858,7 +868,7 @@ function dive(m){{const sf=$('surfFisher');if(sf)sf.style.opacity=0}const n=3+m.
   if(m.i>=3){el.classList.remove('sway');el.style.opacity=0;el.style.transition='opacity .6s';setTimeout(()=>el.style.opacity=1,DUR);ln.style.animationDelay=((DUR-300)/1000)+'s'}
   $('strip').append(ln,el);const dy=y0-y1;
   if(m.i<3)el.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:DUR,easing:'cubic-bezier(.7,0,.2,1)'});
-  $('play').classList.add('diving');posPrin();$('play').classList.add('diving');
+  $('play').classList.add('diving');document.body.classList.add('pdive');posPrin();$('play').classList.add('diving');
   const g=$('gain');g.textContent=`↓ ${T[m.i].m} m`;g.classList.remove('go');void g.offsetWidth;if(m.i<3)g.classList.add('go');
   const o=$('ocean');o.classList.add('sinking');clearTimeout(o.t);o.t=setTimeout(()=>{o.classList.remove('sinking');$('strip').style.transitionDuration=''},DUR);
   for(let k=0;k<8+m.i*3;k++){const b=document.createElement('i');b.className='burst';b.style.left=(Math.random()*100)+'%';b.style.bottom=(-5+Math.random()*30)+'%';b.style.animationDelay=(Math.random()*.6)+'s';b.style.animationDuration=(1+Math.random()*1.2)+'s';o.appendChild(b);setTimeout(()=>b.remove(),3200)}
@@ -938,9 +948,9 @@ function curve(){const sv=$('curve');if(!sv||$('stats').hidden)return;const W=sv
   g+=`<g class="dlp" style="--d:1s"><line x1="${x(mine)}" x2="${x(mine)}" y1="${my}" y2="${H-B}" stroke="var(--pink)" stroke-width="2"/><circle cx="${x(mine)}" cy="${my}" r="5" fill="var(--pink)"/><text x="${x(mine)}" y="${my-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pink)">YOU</text></g>`;
   sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
 addEventListener('resize',()=>{diveLog();curve();PTOP=0;if(!$('play').hidden)posPrin()});
-async function stats(){if(!SCORES.post||!SCORES.csv)return;const day=today(),mine=G.score;$('stats').hidden=false;$('curve').innerHTML='';RECS=[];$('board').hidden=false;board();
+async function stats(noPost){if(!SCORES.post||!SCORES.csv)return;const day=today(),mine=G.score;$('stats').hidden=false;$('curve').innerHTML='';RECS=[];$('board').hidden=false;board();
   const resStr=G.res.map(r=>`${r.q}~${r.m?T[r.m.i].p:0}~${r.m?r.m.name:''}`).join('||')+`||@p~${PID}~${myName()}`;
-  try{await fetch(SCORES.post,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SCORES.day]:day,[SCORES.score]:String(mine),[SCORES.results]:resStr})})}catch(e){}
+  if(!noPost){try{await fetch(SCORES.post,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SCORES.day]:day,[SCORES.score]:String(mine),[SCORES.results]:resStr})})}catch(e){}}
   let rows=[];try{const r=await fetch(SCORES.csv+(SCORES.csv.includes('?')?'&':'?')+'t='+Date.now());rows=csvRows(await r.text())}catch(e){$('pctText').textContent='Couldn’t load today’s scores right now.';return}
   rows.shift();
   NAMES={};const recs=[];rows.forEach((r,ix)=>{const c=r.slice(1).map(x=>x.trim());const all=c.join('||'),pm=all.match(/@[pn]~([a-z]{10})~([^|]*)/);if(pm){const nm=cleanName(pm[2]);if(nm)NAMES[pm[1]]=nm}
@@ -956,7 +966,7 @@ async function stats(){if(!SCORES.post||!SCORES.csv)return;const day=today(),min
   G.res.forEach((r,i)=>{const el=$('same'+i);if(!el||!r.m)return;const c=cnt[r.q+'~'+r.m.name.toLowerCase()]||0;el.textContent=c?`${c} other diver${c===1?'':'s'} said this too`:'Nobody else has said this yet'});
   $('statNote').textContent=`Based on ${recs.length} dive${recs.length===1?'':'s'} so far · updates every few minutes`;
   curve();diveLog();$('board').hidden=false;board()}
-function finish(){const d=G.depth;
+function finish(restored){const d=G.depth;if(!restored)lss('wf.last',JSON.stringify({day:today(),G:{qs:G.qs,res:G.res,score:G.score,depth:G.depth,k:G.k}}));
   $('endTitle').textContent=G.score>=450?'Legendary dive':G.score>=250?'Deep dive':G.score>0?'Nice dive':'Still at the surface';$('bigS').textContent=G.score;$('bigD').textContent=`−${d} m`;
   $('endSum').textContent=`${d} m deep · ${zoneAt(d)}`;
   $('resList').innerHTML=G.res.map((r,ix)=>`<li><div class="rrow">${r.m?gem(r.m.i,30):'<span></span>'}<div>${esc(r.q)}<small>${r.m?esc(r.m.name):'No answer'}</small><span class="same" id="same${ix}"></span></div><b style="color:${r.m?`var(--t${r.m.i})`:'var(--mute)'}">${r.m?'+'+T[r.m.i].p:'0'}</b></div>
@@ -966,7 +976,7 @@ function finish(){const d=G.depth;
   $('shareBox').textContent=`Wafollion 🌊 ${G.score} pts · ${d} m\n${G.res.map(r=>r.m?T[r.m.i].e:'⬛').join('')}`;$('copyMsg').textContent='';$('stats').hidden=true;$('board').hidden=true;$('bMsg').textContent='';$('bName').value=cleanName(lsg('wf.name'))||'';$('bName').placeholder=ANON;AVG=null;DLdone=false;CVdone=false;
   $('lvList').innerHTML=[4,3,2,1,0].map(i=>`<div class="lv">${gem(i,28)}<b style="color:var(--t${i})">${T[i].p}</b><span><b>${esc(T[i].n)}</b> · ${LVD[i]}</span></div>`).join('');
   {const r=G.score/(100*G.res.length),md=r<.3?'angry':r<.55?'meh':r<.8?'happy':'wow';$('endPf').innerHTML=principal(md);$('endSay').textContent=pick({angry:['Summer school. All of it.','I’ve seen better dives in a kiddie pool.','We need to talk about your future.'],meh:['Middle of the class. Try again?','Not bad, not great. Like cafeteria pizza.','Room for improvement, as always.'],happy:['Proud of you, kiddo.','That’s honor roll diving.','Now that’s a Wafollion-worthy dive.'],wow:['Valedictorian of the deep!','Hall of fame. I’m framing this one.','I’m naming the boat after you.']}[md]);$('end').dataset.mood=md}
-  show('end');requestAnimationFrame(diveLog);stats()}
+  show('end');requestAnimationFrame(diveLog);stats(restored)}
 
 async function copy(text,msgEl,box){try{await navigator.clipboard.writeText(text);msgEl.textContent='Copied.'}catch(e){if(box){box.focus();box.select&&box.select()}msgEl.textContent='Copy was blocked. Press and hold the text to copy it.'}}
 
@@ -1049,7 +1059,8 @@ async function gsend(f,which){const v=f.msg.value.trim(),st=f.querySelector('p.s
 $('inq').addEventListener('submit',e=>{e.preventDefault();gsend(e.target,'General inquiry')});
 applyFont();
 homeInfo();
-show('home');
+{let back=false;try{const L=JSON.parse(lsg('wf.last')||'null');if(L&&L.day===today()&&L.G&&Array.isArray(L.G.res)&&L.G.res.length){G=L.G;back=true;finish(true)}}catch(e){back=false}
+ if(!back)show('home')}
 (async()=>{try{if(!window.claude)return;
   const u=await claude.use('user');if(u&&(await u.canEdit()||await u.isOwner()))$('editBtn').hidden=false;
   const db=await claude.use('db');if(!db)return;DB=db;
