@@ -80,7 +80,7 @@ body{-webkit-font-smoothing:antialiased}
 /* landing marker: clean label, no W */
 .land{left:0!important;right:0;width:auto!important;height:auto!important;margin:-26px 0 0!important;display:flex;justify-content:center;pointer-events:none}
 .land::before{display:none!important}
-.land .pw{position:static!important;inset:auto!important;animation:popin .5s ease backwards,settle .6s var(--sd,2.55s) ease}
+.land .pw{position:static!important;inset:auto!important;animation:popin .5s ease backwards,settle .6s var(--sd,2.2s) ease}
 .lp{display:inline-flex;align-items:center;gap:10px;max-width:min(86vw,560px);padding:10px 18px 10px 12px;border-radius:999px;background:#0a2140f0;border:1.5px solid var(--tc);box-shadow:0 0 0 4px #ffffff0a,0 0 26px -8px var(--tc),0 10px 24px #0006}
 .lp svg{flex:none}
 .lp span{font:var(--hw) clamp(17px,4.4vw,22px)/1.2 var(--hf),sans-serif;color:#f3f6fb;overflow-wrap:anywhere;text-align:left}
@@ -262,6 +262,17 @@ button,#guess,.res .see,#shareBox,.copt{border-radius:999px!important}
 .hname{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
 .hname input{width:170px;font:inherit;text-transform:none;letter-spacing:0;font-size:14px;color:#e6f7fb;padding:6px 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0d;text-align:center}
 .hname input:focus{outline:0;border-color:#8fd3e6}
+
+/* v39: shrimp ring around One in a Wafollion */
+#rfx .rorbit{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#rfx .rsh{position:absolute;left:-11px;top:-11px;width:22px;height:22px;will-change:transform;filter:drop-shadow(0 0 6px #f4c96a88)}
+#rfx .rsh svg{display:block;width:22px;height:22px}
+
+/* v39: principal stays put */
+.prinpop{transition:none!important}
+.prinpop .pf,.prinpop.idle .pf,.prinpop.wow .pf,.prinpop.happy .pf{animation:none!important}
+
+@media (max-width:600px){.prinpop .pf{width:74px!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -320,7 +331,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
 <i class="bub" style="left:12%;animation-delay:0s"></i><i class="bub" style="left:28%;animation-delay:2.4s"></i><i class="bub" style="left:47%;animation-delay:4.1s"></i><i class="bub" style="left:66%;animation-delay:1.2s"></i><i class="bub" style="left:84%;animation-delay:3.3s"></i><i class="bub" style="left:93%;animation-delay:5s"></i>
 </div>
 <div id="dark" aria-hidden="true"></div>
-<div id="rfx" aria-hidden="true"><div class="rv"></div><div class="rlines"></div><div class="rwrap"><div class="rmove"><div class="rbubs"></div><div class="rpill"><i class="rc"></i><span class="rt"></span><b>▼</b></div></div></div></div>
+<div id="rfx" aria-hidden="true"><div class="rv"></div><div class="rlines"></div><div class="rwrap"><div class="rmove"><div class="rbubs"></div><div class="rorbit"></div><div class="rpill"><i class="rc"></i><span class="rt"></span><b>▼</b></div></div></div></div>
 <div id="prinPop" class="prinpop" hidden aria-live="polite"><div class="say"></div><div class="pf"></div></div>
 <div id="veil" aria-hidden="true"></div>
 <div id="gain" aria-hidden="true"></div>
@@ -351,7 +362,7 @@ main{position:relative;z-index:1;animation:vin .9s ease both}
   <div class="hname" id="hNameRow" hidden><label for="hName">Leaderboard name</label><input id="hName" maxlength="18" autocomplete="off" spellcheck="false"></div>
   <p class="small muted" id="hInfo"></p>
   <p class="small muted" style="opacity:.85;margin-top:10px">Not affiliated with Waterford School.</p>
-  <p class="small muted" style="opacity:.6">Version 38 · lily</p>
+  <p class="small muted" style="opacity:.6">Version 40 · quicker</p>
 </main>
 
 <style>
@@ -711,7 +722,7 @@ const SAYS={angry:['Look what you did. No dinner tonight!','Plankton?! I’ve se
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const moodOf=i=>i==null||i===0?'angry':i===1?'meh':i===2?'happy':'wow';
 function prinPop(i){clearTimeout(SAYT);const el=$('prinPop'),md=moodOf(i);el.className='prinpop '+md;el.style.opacity='';posPrin();el.querySelector('.pf').innerHTML=principal(md);el.querySelector('.say').textContent=(i==null?'Out of time?! ':'')+pick(SAYS[md]).replace(/^Out of time\?! /,'');el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');sayIn(el.querySelector('.say'))}
-function posPrin(){const el=$('prinPop');if($('play').classList.contains('diving')){el.style.top='84px';return}const q=$('qText').parentNode.getBoundingClientRect();if(q.height)el.style.top=Math.round(Math.max(84,q.bottom+6))+'px'}
+let PTOP=0,PBOT=0;function posPrin(){const el=$('prinPop');if(!$('play').classList.contains('diving')){const q=$('qText').parentNode.getBoundingClientRect();if(q.height)PTOP=Math.max(PTOP,Math.round(Math.max(84,q.bottom+6)))}if(PTOP){el.style.top=PTOP+'px';const h=el.querySelector('.pf').getBoundingClientRect().height;if(h)PBOT=PTOP+h}}
 function sayIn(b){b.classList.remove('sayin');void b.offsetWidth;b.classList.add('sayin')}
 function prinIdle(){const el=$('prinPop');el.className='prinpop idle';el.querySelector('.pf').innerHTML=principal('happy');el.hidden=false;posPrin()}
 const NUDGE=['Type! Where did your brain go?','Hello? Anybody in there?','The fish won’t catch themselves.','Tick tock, student.','I don’t have all day. Well, I do. I’m fishing.','Any answer! Even a wrong one!','Did you fall asleep in my boat?'],
@@ -725,7 +736,7 @@ function nudgeCheck(left){if($('askArea').hidden||$('play').hidden)return;const 
   if(now-lastType>6500&&now-nudgeAt>7000&&left>5500){nudgeAt=now;prinSay(pick(NUDGE),'meh')}}
 function prinHide(){const el=$('prinPop');if(el)el.hidden=true}
 
-const BAKED={"questions": [{"custom": true, "q": "brooklyn lee's crush", "t": [["adam deng", "justin chen", "ryan jiang"], ["dylan kirk", "jiajia imel"], ["sam downey", "mat barzal"], ["john bowler", "court maloof"], ["lily"]]}, {"custom": true, "q": "asian ethnicities at waterford", "t": [["chinese"], ["indian"], ["korean", "vietnamese"], ["japanese", "thai", "mongolian"], ["turkish"]]}, {"custom": true, "q": "couples (old or current)", "t": [["maya portnoy and shawn piao", "cora barshied and pierce hauber", "renata begin and aaron cao"], ["sophia wojo and kirkham tingey", "hannah kwon and everett jardine"], ["lucy terp and ammon flowers", "gwen bateman and mac jones", "wynn beckham and lila riepe", "axel solander and lila riepe", "norea and renata begin"], ["everett jardine and adele barshied"], []]}], "settings": {"font": "pixel", "per": 7, "secs": 25}};
+const BAKED={"questions": [{"custom": true, "q": "brooklyn lee's crush", "t": [["adam deng", "justin chen", "ryan jiang"], ["dylan kirk", "jiajia imel"], ["sam downey", "mat barzal"], ["john bowler", "court maloof"], ["lily feng"]]}, {"custom": true, "q": "asian ethnicities at waterford", "t": [["chinese"], ["indian"], ["korean", "vietnamese"], ["japanese", "thai", "mongolian"], ["turkish"]]}, {"custom": true, "q": "couples (old or current)", "t": [["maya portnoy and shawn piao", "cora barshied and pierce hauber", "renata begin and aaron cao"], ["sophia wojo and kirkham tingey", "hannah kwon and everett jardine"], ["lucy terp and ammon flowers", "gwen bateman and mac jones", "wynn beckham and lila riepe", "axel solander and lila riepe", "norea and renata begin"], ["everett jardine and adele barshied"], []]}], "settings": {"font": "pixel", "per": 7, "secs": 25}};
 function valid(d){return d&&Array.isArray(d.questions)&&d.questions.every(q=>q&&typeof q.q==='string'&&Array.isArray(q.t)&&q.t.length===5&&q.t.every(a=>Array.isArray(a)))}
 function load(){return clone(BAKED)}
 let DB=null;
@@ -771,7 +782,7 @@ function swap(id){if(id!=='play')prinHide();if(id==='home'){const h=$('homeFishe
 function homeInfo(){const n=data.questions.filter(q=>q.t.some(a=>a.length)).length;$('hSecs').textContent=data.settings.secs;$('hInfo').textContent=`${n} question${n===1?'':'s'} in the deck. Each game picks ${Math.min(n,data.settings.per)} at random.`}
 
 let G=null,timer=null,end=0;
-function start(){CAMOFF=0;flipStart();const sf=$('surfFisher');const pool=data.questions.filter(q=>q.q.trim()&&q.t.some(a=>a.some(x=>x.trim())));if(!pool.length){$('hInfo').textContent='Add at least one question with answers first.';return}
+function start(){CAMOFF=0;PTOP=0;PBOT=0;flipStart();const sf=$('surfFisher');const pool=data.questions.filter(q=>q.q.trim()&&q.t.some(a=>a.some(x=>x.trim())));if(!pool.length){$('hInfo').textContent='Add at least one question with answers first.';return}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   G={qs:pool.slice(0,data.settings.per),k:0,score:0,depth:0,res:[]};document.querySelectorAll('.land,.landline').forEach(e=>e.remove());$('strip').style.transition='none';shown=0;hud();void $('strip').offsetWidth;$('strip').style.transition='';$('qTot').textContent=$('qTot2').textContent=G.qs.length;show('play');ask()}
 const ZONES=[[0,'Surface'],[40,'Shallows'],[100,'Reef'],[200,'Twilight zone'],[340,'Midnight zone'],[520,'The abyss'],[720,'The trench']];
@@ -813,8 +824,8 @@ const SFX={
 };
 function sndIcon(){const b=$('snd');if(!b)return;b.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${muted?'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 8.5q2.5 3.5 0 7M18.5 6q4.5 6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'}</svg>`}
 function tick(){const left=Math.max(0,end-Date.now()),f=left/(data.settings.secs*1000);$('barFill').style.strokeDashoffset=(119.4*(1-f)).toFixed(1);$('secs').textContent=Math.ceil(left/1000);$('bar').classList.toggle('low',left<5000);nudgeCheck(left);const sec=Math.ceil(left/1000);if(sec!==lastSec){if(sec<=5&&sec>0)SFX.tick();lastSec=sec}if(!left){SFX.timeup();done(null,'')}}
-function done(m,said){clearInterval(timer);if(m&&m.i<3)CAMOFF=0;const q=G.qs[G.k];G.res.push({q:q.q,m,said});prog();$('askArea').hidden=true;
-  if(m){G.score+=T[m.i].p;G.depth+=T[m.i].m;const DUR=m.i>=3?4600:3200,PRE=m.i>=3?1000:0;if(PRE){rareFx(m,DUR,PRE);SFX.bubble();setTimeout(()=>SFX.bubble(),300)}setTimeout(()=>{dive(m);SFX.dive(m.i)},PRE);if(m.i>=3)setTimeout(()=>SFX.chime(m.i),PRE+DUR-900);setTimeout(SFX.land,PRE+DUR-150);setTimeout(()=>{reveal(m,said,q);if(m.i<3)SFX.chime(m.i)},PRE+DUR-100)}else{hud();reveal(null,said,q)}}
+function done(m,said){clearInterval(timer);if(m&&m.i<3){const oc=$('ocean').getBoundingClientRect().top,c=oc+Math.round(innerHeight*.40);CAMOFF=PBOT?Math.max(0,Math.round(PBOT+22+34-c)):0}const q=G.qs[G.k];G.res.push({q:q.q,m,said});prog();$('askArea').hidden=true;
+  if(m){G.score+=T[m.i].p;G.depth+=T[m.i].m;const DUR=m.i>=3?3900:2700,PRE=m.i>=3?800:0;if(PRE){rareFx(m,DUR,PRE);SFX.bubble();setTimeout(()=>SFX.bubble(),300)}setTimeout(()=>{dive(m);SFX.dive(m.i)},PRE);if(m.i>=3)setTimeout(()=>SFX.chime(m.i),PRE+DUR-900);setTimeout(SFX.land,PRE+DUR-150);setTimeout(()=>{reveal(m,said,q);if(m.i<3)SFX.chime(m.i)},PRE+DUR-100)}else{hud();reveal(null,said,q)}}
 const FLAV=[['Everyone floats up here. Aim lower next time.','Common catch. The deep is waiting.','Surface-level pick. Try something stranger.'],
 ['Good company. Plenty of divers swam this way.','Solid pull, but the school was here too.','Safe and steady. Push further next time.'],
 ['Not many divers make it this far.','Now we’re getting somewhere.','A real find. Few people thought of that.'],
@@ -828,9 +839,9 @@ function reveal(m,said,q){prinPop(m?m.i:null);
    :`<div class="rin"><div class="disp">Nothing caught</div><span class="pts">+0 pts</span><p class="said">Out of time.</p><p class="muted flav">The clock got there first. Shake it off.</p>`;
   r.innerHTML+=`</div>`;r.querySelector('.rin').insertAdjacentHTML('beforeend',`<button id="nextBtn">${G.k+1<G.qs.length?'Keep diving ▼':'See results'}</button>`);$('nextBtn').focus()}
 function dive(m){{const sf=$('surfFisher');if(sf)sf.style.opacity=0}const n=3+m.i,vh=innerHeight,d0=G.depth-T[m.i].m,d1=G.depth;
-  const cam=x=>48-Math.min(x,MAXD)*PX,S=vh*.27,L=vh*.40,y0=S-cam(d0),y1=L-cam(d1);
+  const cam=x=>48-Math.min(x,MAXD)*PX,S=Math.max(vh*.27,PBOT?PBOT+42-$('ocean').getBoundingClientRect().top:0),L=vh*.40,y0=S-cam(d0),y1=L-cam(d1);
   document.querySelectorAll('.land,.landline').forEach(e=>{e.classList.add('old');setTimeout(()=>e.remove(),600)});
-  const DUR=m.i>=3?4600:3200;$('strip').style.transitionDuration=DUR+'ms';
+  const DUR=m.i>=3?3900:2700;$('strip').style.transitionDuration=DUR+'ms';
   const el=document.createElement('div');el.className='land t'+m.i;el.style.top=y1+'px';
   el.classList.add('sway');setTimeout(()=>el.classList.remove('sway'),DUR+200);el.innerHTML=`<div class="pw"><div class="lp" style="--tc:var(--t${m.i})">${gem(m.i,30)}<span>${esc(m.name)}</span><em>${T[m.i].n}</em></div></div>`;
   const ln=document.createElement('div');ln.className='landline';ln.style.top=(y1+40)+'px';ln.innerHTML=`<span></span><span>${d1} m</span>`;
@@ -848,8 +859,15 @@ function rareFx(m,dur,pre){pre=pre||0;const fx=$('rfx'),vh=innerHeight,c=m.i===4
   {const pr=document.createElement('div');pr.className='land probe t'+m.i;pr.style.top='0px';pr.innerHTML=`<div class="pw"><div class="lp" style="--tc:var(--t${m.i})">${gem(m.i,30)}<span>${esc(m.name)}</span><em>${T[m.i].n}</em></div></div>`;$('strip').appendChild(pr);
    const er=pr.getBoundingClientRect(),lr=pr.querySelector('.lp').getBoundingClientRect(),st=$('strip').getBoundingClientRect(),oc=$('ocean').getBoundingClientRect();pr.remove();
    const target=oc.top+Math.round(vh*.40)+(er.top-st.top)+(lr.top+lr.height/2-er.top),fr=fx.getBoundingClientRect();
-   fx.querySelector('.rwrap').style.transform='';CAMOFF=Math.round(fr.top+fr.height/2-target)}
+   const mid=fr.top+fr.height/2,want=Math.max(mid,PBOT?PBOT+lr.height/2+14:0);fx.querySelector('.rwrap').style.transform=want>mid?`translateY(${Math.round(want-mid)}px)`:'';CAMOFF=Math.round(want-target)}
   fx.classList.add('on');
+  {const ob=fx.querySelector('.rorbit');ob.getAnimations({subtree:true}).forEach(a=>a.cancel());ob.innerHTML='';clearTimeout(ob.t);
+   if(m.i===4){const pr=fx.querySelector('.rpill').getBoundingClientRect(),rx=Math.min(pr.width/2+30,innerWidth/2-16),ry=pr.height/2+30,N=5,P=7000,K=36;
+    const kf=[];for(let j=0;j<=K;j++){const a=j/K*Math.PI*2,x=rx*Math.cos(a),y=ry*Math.sin(a),dx=-rx*Math.sin(a),dy=ry*Math.cos(a);kf.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)}deg)`})}
+    for(let k=0;k<N;k++){const sh=document.createElement('i');sh.className='rsh';sh.innerHTML=gem(4,22);ob.appendChild(sh);
+      sh.animate(kf,{duration:P,iterations:Infinity,delay:-k*P/N,easing:'linear'});
+      sh.firstElementChild&&sh.firstElementChild.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)'}],{duration:500,delay:150+k*70,easing:'ease-out',fill:'backwards'})}
+    ob.t=setTimeout(()=>{ob.getAnimations({subtree:true}).forEach(a=>a.cancel());ob.innerHTML=''},pre+dur+800)}}
   pill.getAnimations().forEach(a=>a.cancel());
   pill.animate([{transform:'scale(.85)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'forwards'});
   
@@ -909,7 +927,7 @@ function curve(){const sv=$('curve');if(!sv||$('stats').hidden)return;const W=sv
   const me=Math.round(mine/max*N),my=yy(ys[Math.max(0,Math.min(N,me))]);
   g+=`<g class="dlp" style="--d:1s"><line x1="${x(mine)}" x2="${x(mine)}" y1="${my}" y2="${H-B}" stroke="var(--pink)" stroke-width="2"/><circle cx="${x(mine)}" cy="${my}" r="5" fill="var(--pink)"/><text x="${x(mine)}" y="${my-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pink)">YOU</text></g>`;
   sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
-addEventListener('resize',()=>{diveLog();curve()});
+addEventListener('resize',()=>{diveLog();curve();PTOP=0;if(!$('play').hidden)posPrin()});
 async function stats(){if(!SCORES.post||!SCORES.csv)return;const day=today(),mine=G.score;$('stats').hidden=false;$('curve').innerHTML='';RECS=[];$('board').hidden=false;board();
   const resStr=G.res.map(r=>`${r.q}~${r.m?T[r.m.i].p:0}~${r.m?r.m.name:''}`).join('||')+`||@p~${PID}~${myName()}`;
   try{await fetch(SCORES.post,{method:'POST',mode:'no-cors',body:new URLSearchParams({[SCORES.day]:day,[SCORES.score]:String(mine),[SCORES.results]:resStr})})}catch(e){}
